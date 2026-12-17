@@ -9,6 +9,8 @@ import 'videos_screen.dart';
 import 'books_screen.dart';
 import 'pet_guide_screen.dart';
 import 'symptom_gallery_screen.dart';
+import 'navle_screen.dart';
+import '../data/daily_facts.dart';
 
 class _NavItem {
   final String ar;
@@ -43,11 +45,82 @@ class _HomeScreenState extends State<HomeScreen> {
         Color(0xFFD81B60), PetGuideScreen()),
     _NavItem('المكتبة الأوفلاين', 'Offline Library', Icons.auto_stories,
         Color(0xFF5D4037), BooksScreen()),
+    _NavItem('مراجعة النافلي', 'NAVLE Review', Icons.school,
+        Color(0xFF3949AB), NavleScreen()),
     _NavItem('المراجع البيطرية', 'References', Icons.menu_book_outlined,
         Color(0xFFEF6C00), ReferencesScreen()),
     _NavItem('فيديوهات تعليمية', 'Educational Videos', Icons.play_circle_outline,
         Color(0xFF2E7D32), VideosScreen()),
   ];
+
+  void _showAllFacts() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.75,
+        minChildSize: 0.4,
+        builder: (ctx, ctrl) => ListView(
+          controller: ctrl,
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.lightbulb, color: kAccent),
+                SizedBox(width: 8),
+                Text(
+                  'كل الحقائق البيطرية اليومية',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'تتحدث تلقائياً كل يوم — اليوم رقم ${factIndexOfToday()} من ${kDailyFacts.length}.',
+              style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
+            ),
+            const Divider(height: 22),
+            ...kDailyFacts.asMap().entries.map((e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 13,
+                        backgroundColor: e.key + 1 == factIndexOfToday()
+                            ? kAccent
+                            : Colors.grey.shade200,
+                        child: Text(
+                          '${e.key + 1}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: e.key + 1 == factIndexOfToday()
+                                ? Colors.white
+                                : Colors.grey.shade700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          e.value,
+                          style: const TextStyle(fontSize: 13, height: 1.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                )),
+          ],
+        ),
+      ),
+    );
+  }
 
   void _showAbout() {
     showDialog<void>(
@@ -197,6 +270,55 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+
+              // معلومة اليوم — تتغير تلقائياً كل يوم
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _showAllFacts,
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: kAccent.withOpacity(0.5)),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.lightbulb, color: kAccent, size: 22),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'معلومة اليوم (${factIndexOfToday()}/${kDailyFacts.length}) — اضغط لعرض كل الحقائق',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: kAccent,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                factOfToday(),
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.55,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+
               // الشبكة
               Expanded(
                 child: GridView.builder(
