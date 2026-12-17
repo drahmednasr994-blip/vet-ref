@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'home_screen.dart';
+import 'lock_screen.dart';
 
 /// شاشة الافتتاح — صدقة جارية على روح الوالدين
 class SplashScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _goHome() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const LockScreen()),
     );
   }
 
@@ -124,7 +124,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Vet — د. أحمد نصر للطب البيطري',
+                'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.55),
                   fontSize: 12,

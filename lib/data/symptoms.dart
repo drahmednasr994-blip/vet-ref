@@ -79,6 +79,12 @@ const List<Symptom> kSymptoms = [
 
   // العيني
   Symptom(id: 'ocular_discharge', ar: 'إفرازات عينية واصفرار العين', group: 'العيني'),
+  Symptom(id: 'corneal_opacity', ar: 'تعتيم القرنية / العين الكبيرة', group: 'العيني'),
+
+  Symptom(id: 'otorrhea', ar: 'إفرازات أذنية ورائحة كريهة', group: 'الجلد والريش'),
+  Symptom(id: 'ascites', ar: 'استسقاء وتضخم البطن', group: 'الهضمي'),
+  Symptom(id: 'pale_mucosa', ar: 'شحوب المخاطيات (فقر دم)', group: 'الدم'),
+  Symptom(id: 'cyanosis', ar: 'زرقة المخاطيات (نقص أكسجين)', group: 'الدم'),
 ];
 
 /// تجميع الأعراض حسب المجموعة

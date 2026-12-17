@@ -8,6 +8,7 @@ import 'references_screen.dart';
 import 'videos_screen.dart';
 import 'books_screen.dart';
 import 'pet_guide_screen.dart';
+import 'symptom_gallery_screen.dart';
 
 class _NavItem {
   final String ar;
@@ -36,6 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Color(0xFFC62828), CheckerScreen()),
     _NavItem('تحليل صورة أشعة', 'X-ray Analysis', Icons.monitor_heart_outlined,
         Color(0xFF6A1B9A), XrayScreen()),
+    _NavItem('صور الأعراض', 'Visual Signs', Icons.photo_library_outlined,
+        Color(0xFF8E24AA), SymptomGalleryScreen()),
     _NavItem('الحيوانات المنزلية', 'Pets Guide', Icons.pets_outlined,
         Color(0xFFD81B60), PetGuideScreen()),
     _NavItem('المكتبة الأوفلاين', 'Offline Library', Icons.auto_stories,
@@ -65,6 +68,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              const Text(
+                'إعداد: د. أحمد نصر توفيق\nأخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: kBrandDark,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 10),
               const Text(
             'تطبيق يجمع أهم المراجع البيطرية العالمية (مرجع ميرك، '
             'The 5-Minute Veterinary Consult، Plumb\'s) مع قاعدة أدوية بيطرية '
@@ -164,10 +178,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           Text(
-                            'د. أحمد نصر للطب البيطري — عيادة منذ 2005',
+                            'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
                             style: TextStyle(
                               color: Colors.white70,
-                              fontSize: 12.5,
+                              fontSize: 11.5,
+                              height: 1.4,
                             ),
                           ),
                         ],
