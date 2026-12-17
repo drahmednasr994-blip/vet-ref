@@ -28,6 +28,26 @@ const List<VetReference> kReferences = [
     free: true,
   ),
   VetReference(
+    ar: 'eClinPath — كورنيل للتحليلات',
+    en: 'eClinPath (Cornell University)',
+    desc: 'كتاب إلكتروني مجاني من جامعة كورنيل لعلم الأمراض السريري: '
+        'القيم المرجعية للتحاليل، أساسيات الفحوص، صور الدم والبول والبطانة '
+        'الخلوية، وتحديات تشخيصية شهرية — مرجع ممتاز للنورمالات والمراجع.',
+    topics: ['تحاليل', 'قيم مرجعية', 'أمراض دم', 'كيمياء حيوية', 'بول', 'خلايا'],
+    url: 'https://eclinpath.com',
+    free: true,
+  ),
+  VetReference(
+    ar: 'Imaging Anatomy — تشريح الأشعة',
+    en: 'Imaging Anatomy (Univ. of Illinois)',
+    desc: 'أطلس مجاني من جامعة إلينوي لتشريح الأشعة الطبيعي للحيوانات '
+        'المنزلية: صور أشعة سينية تفاعلية لكل منطقة في الجسم (كلاب وقطط وخيل) '
+        'مع تظليل الهياكل — مثالي لمقارنة الصورة بالطبيعي.',
+    topics: ['أشعة', 'تشريح', 'عظام', 'صدر', 'بطن', 'كلاب', 'قطط'],
+    url: 'https://vetmed.illinois.edu/imaging_anatomy/',
+    free: true,
+  ),
+  VetReference(
     ar: 'The 5-Minute Veterinary Consult',
     en: 'Lippincott Williams & Wilkins',
     desc: 'المرجع السريري الأسرع للتشخيص والعلاج — ملخصات منظمة لكل مرض في صفحات قليلة، '

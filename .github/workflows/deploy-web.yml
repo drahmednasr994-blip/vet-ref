@@ -33,6 +33,16 @@ jobs:
       - name: بناء نسخة الويب
         run: flutter build web --release --base-href "/vet-ref/"
 
+      # إصلاح بنية أصول الويب: Flutter يضعها في assets/assets/ والتطبيق يطلبها من assets/
+      - name: تسوية مسارات الأصول
+        run: |
+          cd build/web
+          if [ -d assets/assets ]; then
+            cp -r assets/assets/. assets/
+            rm -rf assets/assets
+          fi
+          ls assets/ | head
+
       - name: رفع ملفات النشر
         uses: actions/upload-pages-artifact@v3
         with:

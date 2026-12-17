@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/lang.dart';
+import 'l10n/app_audio.dart';
 import 'screens/splash_screen.dart';
 
 void main() => runApp(const VetApp());
@@ -16,6 +17,12 @@ class VetApp extends StatelessWidget {
         return MaterialApp(
           title: 'Vet',
           debugShowCheckedModeBanner: false,
+          // أول لمسة شاشة: تشغيل التلاوة إذا كان المتصفح حجب التشغيل التلقائي
+          builder: (context, child) => Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => AppAudio.ensurePlaying(),
+            child: child,
+          ),
           locale: Locale(lang),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: const [

@@ -11,6 +11,7 @@ import 'books_screen.dart';
 import 'pet_guide_screen.dart';
 import 'symptom_gallery_screen.dart';
 import 'navle_screen.dart';
+import 'lab_screen.dart';
 import '../data/daily_facts.dart';
 import '../data/daily_facts_en.dart';
 
@@ -41,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Color(0xFFC62828), CheckerScreen()),
     _NavItem('تحليل صورة أشعة', 'X-ray Analysis', Icons.monitor_heart_outlined,
         Color(0xFF6A1B9A), XrayScreen()),
+    _NavItem('تحاليل بالنورمالات', 'Lab Tests & Normals',
+        Icons.biotech_outlined, Color(0xFF00838F), LabScreen()),
     _NavItem('صور الأعراض', 'Visual Signs', Icons.photo_library_outlined,
         Color(0xFF8E24AA), SymptomGalleryScreen()),
     _NavItem('الحيوانات المنزلية', 'Pets Guide', Icons.pets_outlined,
