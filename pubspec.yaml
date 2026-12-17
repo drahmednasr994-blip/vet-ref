@@ -29,6 +29,7 @@ flutter:
     - assets/logo/icon.png
     - assets/img/
     - assets/img/sym/
+    - assets/img/icons/
     - assets/audio/
 
 flutter_launcher_icons:

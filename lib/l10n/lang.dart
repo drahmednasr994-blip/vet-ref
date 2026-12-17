@@ -4,7 +4,7 @@ import '../data/symptoms.dart';
 
 /// لغة التطبيق — الافتراضي إنجليزي مع تبديل عربي/إنجليزي
 class AppLang {
-  static final ValueNotifier<String> code = ValueNotifier<String>('en');
+  static final ValueNotifier<String> code = ValueNotifier<String>('ar');
 
   static bool get isEn => code.value == 'en';
 
@@ -44,6 +44,8 @@ const Map<String, String> kSpeciesEn = {
   'bird': 'Bird',
   'poultry': 'Poultry',
   'swine': 'Swine',
+  'pig': 'Swine',
+  'fish': 'Fish',
 };
 
 const Map<String, String> kDrugGroupEn = {
@@ -58,6 +60,12 @@ const Map<String, String> kDrugGroupEn = {
   'طوارئ ومسكّنات': 'Emergency & analgesics',
   'هرمونات ومحاليل': 'Hormones & fluids',
   'أدوية بشرية (تُستخدم بيطرياً في مصر)': 'Human medicines (used off-label in Egypt)',
+  'مضادات فطرية': 'Antifungals',
+  'مضادات فيروسية': 'Antivirals',
+  'قلبية ووعائية': 'Cardiovascular',
+  'عين وأذن': 'Ophthalmic & Otic',
+  'فيتامينات ومكملات': 'Vitamins & Supplements',
+  'مسكنات ومضادات التهاب': 'NSAIDs & Analgesics',
 };
 
 String drugGroupLabel(String g) => AppLang.isEn ? (kDrugGroupEn[g] ?? g) : g;

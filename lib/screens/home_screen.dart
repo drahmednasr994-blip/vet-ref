@@ -12,6 +12,8 @@ import 'pet_guide_screen.dart';
 import 'symptom_gallery_screen.dart';
 import 'navle_screen.dart';
 import 'lab_screen.dart';
+import 'diseases_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../data/daily_facts.dart';
 import '../data/daily_facts_en.dart';
 
@@ -20,9 +22,12 @@ class _NavItem {
   final String en;
   final IconData icon;
   final Color color;
-  final Widget screen;
+  final Widget? screen;
+  final String? url; // لو اللينك: يفتح في المتصفح بدل شاشة
+  final String? image; // صورة بدل الأيقونة (مثل رسم القلب ECG)
 
-  const _NavItem(this.ar, this.en, this.icon, this.color, this.screen);
+  const _NavItem(this.ar, this.en, this.icon, this.color, this.screen,
+      {this.url, this.image});
 }
 
 class HomeScreen extends StatefulWidget {
@@ -56,6 +61,24 @@ class _HomeScreenState extends State<HomeScreen> {
         Color(0xFFEF6C00), ReferencesScreen()),
     _NavItem('فيديوهات تعليمية', 'Educational Videos', Icons.play_circle_outline,
         Color(0xFF2E7D32), VideosScreen()),
+    _NavItem('أمراض الكلاب والقطط', 'Diseases Reference', Icons.sick_outlined,
+        Color(0xFFAD1457), DiseasesScreen()),
+    _NavItem('تشريح الأشعة', 'Imaging Anatomy', Icons.camera_alt_outlined,
+        Color(0xFF455A64), null,
+        url: 'https://vetmed.illinois.edu/imaging_anatomy/index.html'),
+    _NavItem('تباين الأشعة', 'Contrast Radiology', Icons.contrast,
+        Color(0xFF0277BD), null,
+        url:
+            'https://assets.vet.ohio-state.edu/sites/vet.osu.edu/sa/radiology/colstate/contrast/negative.htm'),
+    _NavItem('اختبار اللوحات الوطنية', 'Board Exam Quiz', Icons.quiz_outlined,
+        Color(0xFF9E9D24), null,
+        url:
+            'https://capcvet.org/resources/quiz/national-board-practice-questions-quiz-1/'),
+    _NavItem('تخطيط القلب ECG', 'ECG Atlas', Icons.favorite_outline,
+        Color(0xFFD32F2F), null,
+        url:
+            'https://viper.vetmed.ucdavis.edu/public/cardio_kittleson/cases/ECGs/ecgs.htm',
+        image: 'assets/img/icons/ecg_heart.png'),
   ];
 
   void _showAllFacts() {
@@ -374,10 +397,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     final item = _items[i];
                     return InkWell(
                       borderRadius: BorderRadius.circular(18),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => item.screen),
-                      ),
+                      onTap: () async {
+                        if (item.url != null) {
+                          try {
+                            await launchUrl(Uri.parse(item.url!),
+                                mode: LaunchMode.externalApplication);
+                          } catch (_) {}
+                        } else if (item.screen != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => item.screen!),
+                          );
+                        }
+                      },
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -399,8 +431,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: item.color.withOpacity(0.12),
                                 shape: BoxShape.circle,
                               ),
-                              child:
-                                  Icon(item.icon, size: 34, color: item.color),
+                              child: item.image != null
+                                  ? Image.asset(item.image!,
+                                      width: 34, height: 34)
+                                  : Icon(item.icon,
+                                      size: 34, color: item.color),
                             ),
                             const SizedBox(height: 10),
                             Text(

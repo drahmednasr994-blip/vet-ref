@@ -44,7 +44,7 @@ const List<VetReference> kReferences = [
         'المنزلية: صور أشعة سينية تفاعلية لكل منطقة في الجسم (كلاب وقطط وخيل) '
         'مع تظليل الهياكل — مثالي لمقارنة الصورة بالطبيعي.',
     topics: ['أشعة', 'تشريح', 'عظام', 'صدر', 'بطن', 'كلاب', 'قطط'],
-    url: 'https://vetmed.illinois.edu/imaging_anatomy/',
+    url: 'https://vetmed.illinois.edu/imaging_anatomy/index.html',
     free: true,
   ),
   VetReference(
