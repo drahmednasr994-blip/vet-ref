@@ -15,7 +15,6 @@ dependencies:
   url_launcher: ^6.2.5
   image_picker: ^1.0.7
   share_plus: ^10.0.0
-  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -32,7 +31,6 @@ flutter:
     - assets/img/
     - assets/img/sym/
     - assets/img/icons/
-    - assets/audio/
 
 flutter_launcher_icons:
   android: true

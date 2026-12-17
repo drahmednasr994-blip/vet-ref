@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_audio.dart';
 import '../l10n/lang.dart';
 import 'lock_screen.dart';
 
@@ -14,13 +13,10 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   static const Color navy = Color(0xFF12263F);
   static const Color gold = Color(0xFFF5B938);
-  bool _muted = false;
 
   @override
   void initState() {
     super.initState();
-    // تلاوة تلقائية عند فتح التطبيق — الشيخ محمد محمود الطبلاوي
-    AppAudio.playVerse();
     Future.delayed(const Duration(seconds: 4), () {
       if (mounted) _goHome();
     });
@@ -58,29 +54,8 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'د. أحمد نصر توفيق',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: gold,
-                fontSize: 13,
-                height: 1.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 14),
-              // الآية المُسمَّعة
+            const SizedBox(height: 18),
+            // الآية
               const Text(
                 '﴿ سُبْحَانَكَ لَا عِلْمَ لَنَا إِلَّا مَا عَلَّمْتَنَا ۖ إِنَّكَ أَنتَ الْعَلِيمُ الْحَكِيمُ ﴾',
                 textAlign: TextAlign.center,
@@ -92,30 +67,6 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'البقرة: ٣٢ — تلاوة الشيخ الطبلاوي',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.6),
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    onTap: () {
-                      setState(() => _muted = !_muted);
-                      AppAudio.setMuted(_muted);
-                    },
-                    child: Icon(
-                      _muted ? Icons.volume_off : Icons.volume_up,
-                      color: gold,
-                      size: 18,
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 22),
               // الصدقة الجارية
               Container(

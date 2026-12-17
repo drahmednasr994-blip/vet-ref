@@ -15,6 +15,7 @@ import 'lab_screen.dart';
 import 'diseases_screen.dart';
 import 'breed_screen.dart';
 import 'case_photo_screen.dart';
+import 'cases_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/daily_facts.dart';
 import '../data/daily_facts_en.dart';
@@ -94,6 +95,8 @@ class _HomeScreenState extends State<HomeScreen> {
         url:
             'https://app.notion.com/p/NAVLE-STUDY-2025-2026-705b87dce0884d049bfb54ba5e80c819',
         image: 'assets/img/icons/notion.png'),
+    _NavItem('حالاتي', 'My Cases', Icons.forum_outlined, Color(0xFF26C6DA),
+        const CasesScreen()),
   ];
 
   void _showAllFacts() {
