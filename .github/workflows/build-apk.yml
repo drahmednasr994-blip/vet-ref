@@ -34,6 +34,7 @@ jobs:
 
       - name: إنشاء Release عند عمل tag
         if: startsWith(github.ref, 'refs/tags/')
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           files: build/app/outputs/flutter-apk/app-release.apk
