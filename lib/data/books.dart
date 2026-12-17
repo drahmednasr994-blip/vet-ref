@@ -10,6 +10,8 @@ class VetBook {
   final String id;
   final String title;
   final String subtitle;
+  final String? titleEn;
+  final String? subtitleEn;
   final String cover; // مفتاح صورة الغلاف
   final List<BookChapter> chapters;
 
@@ -17,6 +19,8 @@ class VetBook {
     required this.id,
     required this.title,
     required this.subtitle,
+    this.titleEn,
+    this.subtitleEn,
     required this.cover,
     required this.chapters,
   });
@@ -28,6 +32,8 @@ const List<VetBook> kBooks = [
     id: 'pets',
     title: 'دليل الحيوانات المنزلية',
     subtitle: 'كلاب • قطط • أرانب • طيور زينة',
+    titleEn: 'Companion Animal Handbook — Dogs, Cats, Rabbits & Birds',
+    subtitleEn: 'Dogs • Cats • Rabbits • Birds',
     cover: 'assets/img/book_pets.png',
     chapters: [
       BookChapter(
@@ -82,6 +88,8 @@ const List<VetBook> kBooks = [
     id: 'drugs',
     title: 'مرجع الأدوية في مصر',
     subtitle: 'البيطري والبشري — الجرعات والسحب',
+    titleEn: 'Drug Reference in Egypt — Veterinary & Human Medicines',
+    subtitleEn: 'البيطري والبشري — الجرعات والسحب',
     cover: 'assets/img/book_drugs.png',
     chapters: [
       BookChapter(
@@ -128,6 +136,8 @@ const List<VetBook> kBooks = [
     id: 'emergency',
     title: 'دليل الطوارئ البيطرية',
     subtitle: 'أخطار تقتل في دقائق — ماذا تفعل؟',
+    titleEn: 'Veterinary First Aid & Emergencies',
+    subtitleEn: 'What kills in minutes — what to do',
     cover: 'assets/img/book_emergency.png',
     chapters: [
       BookChapter(
@@ -172,6 +182,8 @@ const List<VetBook> kBooks = [
     id: 'radiology',
     title: 'أساسيات الأشعة والسونار',
     subtitle: 'قراءة الصور خطوة بخطوة',
+    titleEn: 'Imaging Basics — X-ray & Ultrasound',
+    subtitleEn: 'قراءة الصور خطوة بخطوة',
     cover: 'assets/img/book_radiology.png',
     chapters: [
       BookChapter(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/drugs.dart';
 import '../widgets/ui.dart';
 
@@ -11,18 +12,18 @@ class DrugsScreen extends StatefulWidget {
 
 class _DrugsScreenState extends State<DrugsScreen> {
   String _query = '';
-  String _group = 'الكل';
+  String _group = '';
 
   @override
   Widget build(BuildContext context) {
-    final groups = ['الكل', ...drugGroups()];
+    final groups = drugGroups();
     final list = searchDrugs(_query)
-        .where((d) => _group == 'الكل' || d.group == _group)
+        .where((d) => _group.isEmpty || d.group == _group)
         .toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('قاعدة الأدوية البيطرية'),
+        title: Text(L('Veterinary Drug Database', 'قاعدة الأدوية البيطرية')),
       ),
       body: Column(
         children: [
@@ -35,7 +36,8 @@ class _DrugsScreenState extends State<DrugsScreen> {
                   onChanged: (v) => setState(() => _query = v),
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: 'ابحث بالاسم العربي أو الإنجليزي أو التجاري...',
+                    hintText: L('Search by Arabic, English or brand name...',
+                        'ابحث بالاسم العربي أو الإنجليزي أو التجاري...'),
                     hintStyle: const TextStyle(color: Colors.white70),
                     prefixIcon: const Icon(Icons.search, color: Colors.white),
                     filled: true,
@@ -51,18 +53,30 @@ class _DrugsScreenState extends State<DrugsScreen> {
                   height: 38,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    children: groups
-                        .map((g) => Padding(
-                              padding: const EdgeInsets.only(left: 6),
-                              child: ChoiceChip(
-                                label: Text(g,
-                                    style: const TextStyle(fontSize: 12)),
-                                selected: _group == g,
-                                selectedColor: Colors.white,
-                                onSelected: (_) => setState(() => _group = g),
-                              ),
-                            ))
-                        .toList(),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: ChoiceChip(
+                          label: Text(L('All', 'الكل'),
+                              style: const TextStyle(fontSize: 12)),
+                          selected: _group.isEmpty,
+                          selectedColor: Colors.white,
+                          onSelected: (_) => setState(() => _group = ''),
+                        ),
+                      ),
+                      ...groups
+                          .map((g) => Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: ChoiceChip(
+                                  label: Text(drugGroupLabel(g),
+                                      style: const TextStyle(fontSize: 12)),
+                                  selected: _group == g,
+                                  selectedColor: Colors.white,
+                                  onSelected: (_) =>
+                                      setState(() => _group = g),
+                                ),
+                              )),
+                    ],
                   ),
                 ),
               ],
@@ -70,9 +84,11 @@ class _DrugsScreenState extends State<DrugsScreen> {
           ),
           Expanded(
             child: list.isEmpty
-                ? const EmptyHint(
+                ? EmptyHint(
                     icon: Icons.search_off,
-                    text: 'لا توجد نتائج مطابقة — جرّب اسم آخر مثل: بايتريل، إيفوميك، أموكسي...')
+                    text: L(
+                        'No matches — try another name like Baytril, Ivomec, Amoxi...',
+                        'لا توجد نتائج مطابقة — جرّب اسم آخر مثل: بايتريل، إيفوميك، أموكسي...'))
                 : ListView.builder(
                     padding: const EdgeInsets.only(top: 6, bottom: 20),
                     itemCount: list.length,
@@ -99,17 +115,17 @@ class _DrugTile extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                drug.ar,
+                L(drug.en, drug.ar),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
             ),
-            Pill(text: drug.group, color: kBrandColor),
+            Pill(text: drugGroupLabel(drug.group), color: kBrandColor),
           ],
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            '${drug.en} — ${drug.brand}',
+            L('${drug.brand} — ${drug.ar}', '${drug.en} — ${drug.brand}'),
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
         ),
@@ -117,9 +133,11 @@ class _DrugTile extends StatelessWidget {
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Divider(),
-          const SectionTitle(text: 'الجرعات حسب نوع الحيوان', icon: Icons.pets),
+          SectionTitle(
+              text: L('Doses by species', 'الجرعات حسب نوع الحيوان'),
+              icon: Icons.pets),
           ...drug.doses.entries.map((e) {
-            final spName = kSpecies[e.key] ?? e.key;
+            final spName = speciesName(e.key);
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: Column(
@@ -151,9 +169,18 @@ class _DrugTile extends StatelessWidget {
             );
           }),
           const SizedBox(height: 6),
-          KeyValue(k: 'التصنيف', v: drug.cat, icon: Icons.category_outlined),
-          KeyValue(k: 'فترات السحب', v: drug.withdrawal, icon: Icons.schedule),
-          KeyValue(k: 'ملاحظات', v: drug.notes, icon: Icons.tips_and_updates_outlined),
+          KeyValue(
+              k: L('Classification', 'التصنيف'),
+              v: drug.cat,
+              icon: Icons.category_outlined),
+          KeyValue(
+              k: L('Withdrawal periods', 'فترات السحب'),
+              v: drug.withdrawal,
+              icon: Icons.schedule),
+          KeyValue(
+              k: L('Notes', 'ملاحظات'),
+              v: drug.notes,
+              icon: Icons.tips_and_updates_outlined),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/navle_bank.dart';
 import '../data/navle_questions.dart';
 import '../widgets/ui.dart';
@@ -12,7 +13,8 @@ class NavleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cats = navleByCategory();
     return Scaffold(
-      appBar: AppBar(title: const Text('مراجعة امتحان النافلي (NAVLE)')),
+      appBar: AppBar(
+          title: Text(L('NAVLE Exam Review', 'مراجعة امتحان النافلي (NAVLE)'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -21,13 +23,14 @@ class NavleScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.school, color: Color(0xFF3949AB)),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'NAVLE — امتحان الترخيص البيطري',
+                        L('NAVLE — Veterinary Licensing Exam',
+                            'NAVLE — امتحان الترخيص البيطري'),
                         style: TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 15),
                       ),
@@ -36,9 +39,12 @@ class NavleScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${kNavleQuestions.length} سؤال مراجعة موزعة على مواضيع الامتحان: '
-                  'الكلاب، القطط، الخيول، الحيوانات المنتجة، الدواجن، '
-                  'الحيوانات الصغيرة، الصحة العامة، الأدوية، الجراحة، والمهن.',
+                  L('${kNavleQuestions.length} practice questions across the exam '
+                      'blueprint: canine, feline, equine, food animals, poultry, '
+                      'exotics, public health, pharmacology, surgery & ethics.',
+                      '${kNavleQuestions.length} سؤال مراجعة موزعة على مواضيع الامتحان: '
+                      'الكلاب، القطط، الخيول، الحيوانات المنتجة، الدواجن، '
+                      'الحيوانات الصغيرة، الصحة العامة، الأدوية، الجراحة، والمهن.'),
                   style: const TextStyle(fontSize: 12.5, height: 1.6),
                 ),
                 const SizedBox(height: 10),
@@ -58,7 +64,8 @@ class NavleScreen extends StatelessWidget {
                           ),
                         ),
                         icon: const Icon(Icons.play_arrow),
-                        label: const Text('اختبار سريع (15 سؤال)'),
+                        label: Text(
+                            L('Quick test (15 questions)', 'اختبار سريع (15 سؤال)')),
                       ),
                     ),
                   ],
@@ -68,7 +75,8 @@ class NavleScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           SectionTitle(
-              text: 'المواضيع (${cats.length})', icon: Icons.category),
+              text: L('Topics (${cats.length})', 'المواضيع (${cats.length})'),
+              icon: Icons.category),
           ...cats.entries.map((e) => Card(
                 child: ListTile(
                   leading: const CircleAvatar(
@@ -76,11 +84,13 @@ class NavleScreen extends StatelessWidget {
                     child: Icon(Icons.quiz, color: Color(0xFF3949AB)),
                   ),
                   title: Text(
-                    e.key,
+                    navleCatLabel(e.key),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 14.5),
                   ),
-                  subtitle: Text('${e.value.length} سؤال',
+                  subtitle: Text(
+                      L('${e.value.length} questions',
+                          '${e.value.length} سؤال'),
                       style: const TextStyle(fontSize: 12)),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: () => Navigator.push(
@@ -98,12 +108,13 @@ class NavleScreen extends StatelessWidget {
                 backgroundColor: Color(0xFFFFF3E0),
                 child: Icon(Icons.menu_book, color: Color(0xFFEF6C00)),
               ),
-              title: const Text(
-                'كتب مراجعة النافلي (أوفلاين)',
+              title: Text(
+                L('NAVLE review books (offline)', 'كتب مراجعة النافلي (أوفلاين)'),
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5),
               ),
-              subtitle: const Text('ملخصات كاملة للامتحان بدون إنترنت',
-                  style: TextStyle(fontSize: 12)),
+              subtitle: Text(
+                  L('Full exam summaries offline', 'ملخصات كاملة للامتحان بدون إنترنت'),
+                  style: const TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.chevron_left),
               onTap: () => Navigator.push(
                 context,
@@ -113,9 +124,11 @@ class NavleScreen extends StatelessWidget {
               ),
             ),
           ),
-          const DisclaimerBar(
-            text: 'الأسئلة أصلية إرشادية للاستعداد لاختبارات الترخيص — '
-                'راجع المراجع الرسمية للامتحان.',
+          DisclaimerBar(
+            text: L(
+                'Original practice questions for licensing-exam prep — review the official references.',
+                'الأسئلة أصلية إرشادية للاستعداد لاختبارات الترخيص — '
+                'راجع المراجع الرسمية للامتحان.'),
           ),
         ],
       ),
@@ -183,15 +196,16 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.category ?? 'اختبار سريع'),
+        title: Text(navleCatLabel(widget.category ?? L('Quick test', 'اختبار سريع'))),
         actions: [
           Center(
             child: Padding(
               padding: const EdgeInsets.only(left: 14),
               child: Text(
                 _i >= _qs.length
-                    ? 'النتيجة'
-                    : 'س${_i + 1} / ${_qs.length}',
+                    ? L('Result', 'النتيجة')
+                    : L('Q${_i + 1} / ${_qs.length}',
+                        'س${_i + 1} / ${_qs.length}'),
                 style: const TextStyle(fontSize: 14),
               ),
             ),
@@ -217,7 +231,7 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Pill(text: _q.cat, color: const Color(0xFF3949AB)),
+        Pill(text: navleCatLabel(_q.cat), color: const Color(0xFF3949AB)),
         const SizedBox(height: 10),
         AppCard(
           child: Text(
@@ -263,7 +277,9 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
                                   : Colors.grey.shade400)
                           : kBrandColor,
                       child: Text(
-                        String.fromCharCode(1571 + o.key), // أ ب ج د
+                        AppLang.isEn
+                            ? String.fromCharCode(65 + o.key) // A B C D
+                            : String.fromCharCode(1571 + o.key), // أ ب ج د
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13,
@@ -309,7 +325,10 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      _picked == _q.ans ? 'إجابة صحيحة!' : 'الإجابة الصحيحة: ${_q.opts[_q.ans]}',
+                      _picked == _q.ans
+                          ? L('Correct!', 'إجابة صحيحة!')
+                          : L('Correct answer: ${_q.opts[_q.ans]}',
+                              'الإجابة الصحيحة: ${_q.opts[_q.ans]}'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13.5,
@@ -336,7 +355,9 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
             ),
             onPressed: _next,
             child: Text(
-              _i + 1 >= _qs.length ? 'اعرض النتيجة' : 'السؤال التالي',
+              _i + 1 >= _qs.length
+                  ? L('Show result', 'اعرض النتيجة')
+                  : L('Next question', 'السؤال التالي'),
               style: const TextStyle(fontSize: 15),
             ),
           ),
@@ -349,10 +370,12 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
     final total = _qs.length;
     final pct = total == 0 ? 0 : (_score * 100) ~/ total;
     final msg = pct >= 80
-        ? 'ممتاز! أنت في مستوى النجاح 👏'
+        ? L('Excellent — you are at a passing level!', 'ممتاز! أنت في مستوى النجاح 👏')
         : pct >= 60
-            ? 'جيد — راجع الأسئلة الخاطئة وستتقنها'
-            : 'تحتاج مراجعة أعمق — أعد الاختبار بعد المراجعة';
+            ? L('Good — review the missed questions and you will master them',
+                'جيد — راجع الأسئلة الخاطئة وستتقنها')
+            : L('Needs deeper review — retake the test after studying',
+                'تحتاج مراجعة أعمق — أعد الاختبار بعد المراجعة');
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -369,7 +392,7 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
                     fontSize: 34, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
-              Text('النتيجة: $pct%',
+              Text(L('Score: $pct%', 'النتيجة: $pct%'),
                   style: const TextStyle(
                       fontSize: 16, color: kBrandDark)),
               const SizedBox(height: 8),
@@ -382,7 +405,9 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
         if (_wrong.isNotEmpty) ...[
           const SizedBox(height: 10),
           SectionTitle(
-              text: 'مراجعة الأخطاء (${_wrong.length})', icon: Icons.error_outline),
+              text: L('Review mistakes (${_wrong.length})',
+                  'مراجعة الأخطاء (${_wrong.length})'),
+              icon: Icons.error_outline),
           ..._wrong.map((idx) {
             final w = _qs[idx];
             return AppCard(
@@ -433,7 +458,7 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
                   });
                 },
                 icon: const Icon(Icons.replay),
-                label: const Text('إعادة الاختبار'),
+                label: Text(L('Retake test', 'إعادة الاختبار')),
               ),
             ),
             const SizedBox(width: 10),
@@ -443,7 +468,7 @@ class _NavleQuizScreenState extends State<NavleQuizScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 13),
                 ),
                 onPressed: () => Navigator.pop(context),
-                child: const Text('رجوع'),
+                child: Text(L('Back', 'رجوع')),
               ),
             ),
           ],

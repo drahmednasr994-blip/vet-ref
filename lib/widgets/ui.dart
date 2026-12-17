@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 const kBrandColor = Color(0xFF00695C);
 const kBrandDark = Color(0xFF004D40);
@@ -125,12 +126,11 @@ class KeyValue extends StatelessWidget {
 
 /// نص تنبيه أسفل بعض الشاشات
 class DisclaimerBar extends StatelessWidget {
-  final String text;
+  final String? text;
 
   const DisclaimerBar({
     super.key,
-    this.text =
-        'هذا التطبيق مرجع إرشادي ولا يغني عن استشارة طبيب بيطري معتمد قبل أي علاج.',
+    this.text,
   });
 
   @override
@@ -150,7 +150,12 @@ class DisclaimerBar extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              text,
+              text ??
+                  L(
+                    'This app is a clinical reference and does not replace '
+                    'consulting a licensed veterinarian before any treatment.',
+                    'هذا التطبيق مرجع إرشادي ولا يغني عن استشارة طبيب بيطري معتمد قبل أي علاج.',
+                  ),
               style: const TextStyle(fontSize: 12.5, height: 1.5),
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/references.dart';
 import '../widgets/ui.dart';
@@ -12,13 +13,15 @@ class ReferencesScreen extends StatelessWidget {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!ok && ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(
-          const SnackBar(content: Text('تعذر فتح الرابط')),
+          SnackBar(
+              content: Text(L('Could not open the link', 'تعذر فتح الرابط'))),
         );
       }
     } catch (_) {
       if (ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(
-          const SnackBar(content: Text('تعذر فتح الرابط')),
+          SnackBar(
+              content: Text(L('Could not open the link', 'تعذر فتح الرابط'))),
         );
       }
     }
@@ -27,11 +30,12 @@ class ReferencesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المراجع البيطرية')),
+      appBar: AppBar(
+          title: Text(L('Veterinary References', 'المراجع البيطرية'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
-          const AppCard(
+          AppCard(
             color: Color(0xFFE0F2F1),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,8 +44,12 @@ class ReferencesScreen extends StatelessWidget {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'أشهر المراجع البيطرية العالمية والمصرية — ملخص محتوى كل مرجع '
-                    'وما يناسبه من حالة سريرية، مع روابط المراجع المجانية مباشرة.',
+                    L(
+                      'Leading global & Egyptian veterinary references — a summary of '
+                      'what each covers and when to use it, with direct links to free ones.',
+                      'أشهر المراجع البيطرية العالمية والمصرية — ملخص محتوى كل مرجع '
+                      'وما يناسبه من حالة سريرية، مع روابط المراجع المجانية مباشرة.',
+                    ),
                     style: TextStyle(fontSize: 13, height: 1.6),
                   ),
                 ),
@@ -60,13 +68,13 @@ class ReferencesScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                r.ar,
+                                L(r.en, r.ar),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 15),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                r.en,
+                                L(r.ar, r.en),
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey.shade600,
@@ -76,7 +84,9 @@ class ReferencesScreen extends StatelessWidget {
                           ),
                         ),
                         Pill(
-                          text: r.free ? 'مجاني' : 'مرجع مطبوع',
+                          text: r.free
+                              ? L('Free', 'مجاني')
+                              : L('Printed book', 'مرجع مطبوع'),
                           color: r.free ? const Color(0xFF2E7D32) : kAccent,
                         ),
                       ],
@@ -100,8 +110,8 @@ class ReferencesScreen extends StatelessWidget {
                           onPressed: () => _open(r.url!, context),
                           icon: const Icon(Icons.open_in_new, size: 18),
                           label: Text(r.free
-                              ? 'افتح المرجع الآن'
-                              : 'ابحث عنه على الإنترنت'),
+                              ? L('Open reference now', 'افتح المرجع الآن')
+                              : L('Search online', 'ابحث عنه على الإنترنت')),
                           style: FilledButton.styleFrom(
                             backgroundColor: kBrandColor,
                           ),
@@ -112,9 +122,12 @@ class ReferencesScreen extends StatelessWidget {
                 ),
               )),
           const SizedBox(height: 8),
-          const DisclaimerBar(
-            text: 'المراجع المطبوعة تُشترى من مكتبات الكليات أو المتاجر الإلكترونية. '
-                'روابط المراجع المجانية تعمل مباشرة من هاتفك.',
+          DisclaimerBar(
+            text: L(
+                'Printed references are sold by college bookstores or online shops. '
+                'Free-reference links open directly from your phone.',
+                'المراجع المطبوعة تُشترى من مكتبات الكليات أو المتاجر الإلكترونية. '
+                'روابط المراجع المجانية تعمل مباشرة من هاتفك.'),
           ),
         ],
       ),

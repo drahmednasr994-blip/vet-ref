@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/drugs.dart';
 import '../widgets/ui.dart';
 
@@ -53,23 +54,26 @@ class _DoseCalcScreenState extends State<DoseCalcScreen> {
     final dose = drug.doses[_species];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('حاسبة الجرعات')),
+      appBar: AppBar(
+          title: Text(L('Dose Calculator', 'حاسبة الجرعات'))),
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
           // ===== إدخال بيانات الحيوان =====
-          const SectionTitle(
-              text: 'أدخل بيانات الحيوان', icon: Icons.edit_note),
-          const AppCard(
-            child: Column(
+          SectionTitle(
+              text: L('Enter animal details', 'أدخل بيانات الحيوان'),
+              icon: Icons.edit_note),
+          AppCard(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.pets, color: kBrandColor),
-                    SizedBox(width: 8),
-                    Text('اختر النوع والوزن والدواء — تُحسب الجرعة فوراً',
-                        style: TextStyle(fontSize: 13)),
-                  ],
+                const Icon(Icons.pets, color: kBrandColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    L('Choose species, weight & drug — dose calculates instantly',
+                        'اختر النوع والوزن والدواء — تُحسب الجرعة فوراً'),
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ),
               ],
             ),
@@ -77,13 +81,14 @@ class _DoseCalcScreenState extends State<DoseCalcScreen> {
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             value: _species,
-            decoration: const InputDecoration(
-              labelText: 'نوع الحيوان',
+            decoration: InputDecoration(
+              labelText: L('Species', 'نوع الحيوان'),
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.category),
             ),
             items: kSpecies.entries
-                .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+                .map((e) => DropdownMenuItem(
+                    value: e.key, child: Text(speciesName(e.key))))
                 .toList(),
             onChanged: (v) {
               setState(() {
@@ -100,46 +105,56 @@ class _DoseCalcScreenState extends State<DoseCalcScreen> {
                 const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() => _error = ''),
             decoration: InputDecoration(
-              labelText: 'الوزن بالكيلوجرام',
+              labelText: L('Weight in kilograms', 'الوزن بالكيلوجرام'),
               border: const OutlineInputBorder(),
               prefixIcon: const Icon(Icons.monitor_weight_outlined),
-              suffixText: 'كجم',
+              suffixText: L('kg', 'كجم'),
               errorText: _error.isEmpty ? null : _error,
             ),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             value: _drugName,
-            decoration: const InputDecoration(
-              labelText: 'الدواء',
+            decoration: InputDecoration(
+              labelText: L('Drug', 'الدواء'),
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.medication_liquid),
             ),
             items: _drugsForSpecies
-                .map((d) => DropdownMenuItem(value: d.ar, child: Text(d.ar)))
+                .map((d) => DropdownMenuItem(
+                    value: d.ar, child: Text(L(d.en, d.ar))))
                 .toList(),
             onChanged: (v) => setState(() => _drugName = v),
           ),
           const SizedBox(height: 16),
 
           // ===== النتيجة =====
-          const SectionTitle(text: 'نتيجة الجرعة', icon: Icons.calculate_outlined),
+          SectionTitle(
+              text: L('Dose result', 'نتيجة الجرعة'),
+              icon: Icons.calculate_outlined),
           if (dose == null)
-            const EmptyHint(
+            EmptyHint(
               icon: Icons.medication_liquid_outlined,
-              text: 'لا توجد جرعة مسجلة لهذا الدواء مع هذا النوع — اختر دواءً آخر أو راجع الطبيب.',
+              text: L(
+                  'No dose recorded for this drug & species — pick another drug or consult the vet.',
+                  'لا توجد جرعة مسجلة لهذا الدواء مع هذا النوع — اختر دواءً آخر أو راجع الطبيب.'),
             )
           else
             _ResultCard(
               drug: drug,
               dose: dose,
               weight: _weight,
-              speciesName: kSpecies[_species] ?? _species,
+              speciesName: speciesName(_species),
             ),
-          const DisclaimerBar(
-            text: 'الحسابات إرشادية مبنية على متوسط الجرعات المتعارف عليها. '
-                'تأكد من الجرعة الفعلية في النشرة الرسمية أو مع الطبيب البيطري المعتمد، '
-                'وشوف فترة السحب قبل أي ذبح.',
+          DisclaimerBar(
+            text: L(
+              'Calculations are advisory, based on common average doses. Verify the '
+              'actual dose in the official leaflet or with a licensed vet, and check '
+              'withdrawal time before any slaughter.',
+              'الحسابات إرشادية مبنية على متوسط الجرعات المتعارف عليها. '
+              'تأكد من الجرعة الفعلية في النشرة الرسمية أو مع الطبيب البيطري المعتمد، '
+              'وشوف فترة السحب قبل أي ذبح.',
+            ),
           ),
         ],
       ),
@@ -172,22 +187,27 @@ class _ResultCard extends StatelessWidget {
       final n = t == t.roundToDouble()
           ? t.toStringAsFixed(0)
           : t.toStringAsFixed(1);
-      total = '$n (جرعة ثابتة للرأس — الوحدة في نص الجرعة)';
+      total = L('$n (fixed dose per head — unit in the dose text)',
+          '$n (جرعة ثابتة للرأس — الوحدة في نص الجرعة)');
     } else if (weight != null) {
       final w = weight!;
       if (dose.mgPerKg != null) {
         final totalMg = dose.mgPerKg! * w;
-        total = '${totalMg.toStringAsFixed(totalMg < 10 ? 2 : 1)} مجم';
+        total =
+            '${totalMg.toStringAsFixed(totalMg < 10 ? 2 : 1)}${L(' mg', ' مجم')}';
         if (drug.conc != null && drug.conc! > 0) {
           final ml = totalMg / drug.conc!;
-          volume = '${ml.toStringAsFixed(ml < 10 ? 2 : 1)} مل';
+          volume =
+              '${ml.toStringAsFixed(ml < 10 ? 2 : 1)}${L(' mL', ' مل')}';
         }
       } else if (dose.mlPerKg != null) {
         final totalMl = dose.mlPerKg! * w;
-        total = '${totalMl.toStringAsFixed(totalMl < 10 ? 2 : 1)} مل';
+        total =
+            '${totalMl.toStringAsFixed(totalMl < 10 ? 2 : 1)}${L(' mL', ' مل')}';
       } else if (dose.iuPerKg != null) {
         final totalIu = dose.iuPerKg! * w;
-        total = '${totalIu.toStringAsFixed(totalIu < 10 ? 1 : 0)} وحدة دولية';
+        total =
+            '${totalIu.toStringAsFixed(totalIu < 10 ? 1 : 0)}${L(' IU', ' وحدة دولية')}';
       }
     }
 
@@ -204,7 +224,7 @@ class _ResultCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${drug.ar} — $speciesName',
+                  '${L(drug.en, drug.ar)} — $speciesName',
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 15),
                 ),
@@ -212,21 +232,31 @@ class _ResultCard extends StatelessWidget {
             ],
           ),
           const Divider(),
-          KeyValue(k: 'الجرعة', v: doseText, icon: Icons.science),
-          KeyValue(k: 'طريقة الإعطاء', v: route, icon: Icons.vaccines),
+          KeyValue(
+              k: L('Dose', 'الجرعة'),
+              v: doseText,
+              icon: Icons.science),
+          KeyValue(
+              k: L('Route', 'طريقة الإعطاء'),
+              v: route,
+              icon: Icons.vaccines),
           if (weight != null)
-            KeyValue(k: 'وزن الحيوان', v: '${weight} كجم', icon: Icons.monitor_weight),
+            KeyValue(
+                k: L('Animal weight', 'وزن الحيوان'),
+                v: L('${weight} kg', '${weight} كجم'),
+                icon: Icons.monitor_weight),
           if (needsWeight && weight == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: kAccent),
-                  SizedBox(width: 6),
+                  const Icon(Icons.info_outline, size: 16, color: kAccent),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'أدخل الوزن لحساب إجمالي الجرعة.',
-                      style: TextStyle(fontSize: 13, color: kAccent),
+                      L('Enter weight to calculate the total dose.',
+                          'أدخل الوزن لحساب إجمالي الجرعة.'),
+                      style: const TextStyle(fontSize: 13, color: kAccent),
                     ),
                   ),
                 ],
@@ -244,8 +274,8 @@ class _ResultCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('الجرعة المحسوبة:',
-                      style: TextStyle(
+                  Text(L('Calculated dose:', 'الجرعة المحسوبة:'),
+                      style: const TextStyle(
                           fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
@@ -258,15 +288,26 @@ class _ResultCard extends StatelessWidget {
                   ),
                   if (volume.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text('الحجم المحقون: $volume (تركيز ${drug.conc} مجم/مل)',
+                    Text(
+                        L('Volume to inject: $volume (conc. ${drug.conc} mg/mL)',
+                            'الحجم المحقون: $volume (تركيز ${drug.conc} مجم/مل)'),
                         style: const TextStyle(fontSize: 13)),
                   ],
                 ],
               ),
             ),
-          KeyValue(k: 'فترات السحب', v: drug.withdrawal, icon: Icons.schedule),
-          KeyValue(k: 'الاسم التجاري', v: drug.brand, icon: Icons.storefront),
-          KeyValue(k: 'ملاحظات', v: drug.notes, icon: Icons.tips_and_updates_outlined),
+          KeyValue(
+              k: L('Withdrawal periods', 'فترات السحب'),
+              v: drug.withdrawal,
+              icon: Icons.schedule),
+          KeyValue(
+              k: L('Brand name', 'الاسم التجاري'),
+              v: drug.brand,
+              icon: Icons.storefront),
+          KeyValue(
+              k: L('Notes', 'ملاحظات'),
+              v: drug.notes,
+              icon: Icons.tips_and_updates_outlined),
         ],
       ),
     );

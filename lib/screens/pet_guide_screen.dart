@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/diseases.dart';
 import '../widgets/ui.dart';
 import 'checker_screen.dart';
@@ -45,7 +46,8 @@ class PetGuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الحيوانات المنزلية')),
+      appBar:
+          AppBar(title: Text(L('Companion Pets', 'الحيوانات المنزلية'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -67,7 +69,7 @@ class PetGuideScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const AppCard(
+          AppCard(
             color: Color(0xFFFFF3E0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,8 +79,10 @@ class PetGuideScreen extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'اضغط على أي مرض ليفتح لك شاشة التشخيص بالأعراض '
-                    'معبأة بعرض هذا المرض مباشرة — جاهزة للطبيب.',
+                    L('Tap any disease to open the diagnosis screen pre-filled '
+                        'with its signs — ready for the clinician.',
+                        'اضغط على أي مرض ليفتح لك شاشة التشخيص بالأعراض '
+                        'معبأة بعرض هذا المرض مباشرة — جاهزة للطبيب.'),
                     style: TextStyle(fontSize: 12.5, height: 1.5),
                   ),
                 ),
@@ -125,7 +129,8 @@ class PetGuideScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Pill(
-                                text: '${petDiseases.length} مرض شائع',
+                                text: L('${petDiseases.length} common diseases',
+                                    '${petDiseases.length} مرض شائع'),
                                 color: kBrandColor,
                               ),
                             ],
@@ -145,8 +150,9 @@ class PetGuideScreen extends StatelessWidget {
                     ExpansionTile(
                       shape: const Border(),
                       tilePadding: EdgeInsets.zero,
-                      title: const Text(
-                        'الأمراض الشائعة — اضغط للتشخيص',
+                      title: Text(
+                        L('Common diseases — tap to diagnose',
+                            'الأمراض الشائعة — اضغط للتشخيص'),
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13.5,
@@ -167,7 +173,7 @@ class PetGuideScreen extends StatelessWidget {
                                       : kBrandColor,
                                 ),
                                 title: Text(
-                                  d.ar,
+                                  L(d.en, d.ar),
                                   style: const TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600),

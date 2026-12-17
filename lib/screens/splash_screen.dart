@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_audio.dart';
+import '../l10n/lang.dart';
 import 'lock_screen.dart';
 
-/// شاشة الافتتاح — صدقة جارية على روح الوالدين
+/// شاشة الافتتاح — صدقة جارية + تلاوة الآية عند الفتح
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -12,11 +14,13 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   static const Color navy = Color(0xFF12263F);
   static const Color gold = Color(0xFFF5B938);
+  bool _muted = false;
 
   @override
   void initState() {
     super.initState();
-    // الدخول التلقائي بعد 4 ثوانٍ (أو بالضغط)
+    // تلاوة تلقائية عند فتح التطبيق — الشيخ محمد محمود الطبلاوي
+    AppAudio.playVerse();
     Future.delayed(const Duration(seconds: 4), () {
       if (mounted) _goHome();
     });
@@ -38,7 +42,6 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             children: [
               const Spacer(flex: 2),
-              // لوجو العيادة
               ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: Image.asset(
@@ -53,55 +56,91 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 34),
-              // الآية الكريمة
+              const SizedBox(height: 26),
+              // الآية المُسمَّعة
               const Text(
-                '﴿ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا ﴾',
+                '﴿ سُبْحَانَكَ لَا عِلْمَ لَنَا إِلَّا مَا عَلَّمْتَنَا ۖ إِنَّكَ أَنتَ الْعَلِيمُ الْحَكِيمُ ﴾',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 23,
+                  color: gold,
+                  fontSize: 19,
                   height: 1.9,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text(
-                '(سورة الإسراء: ٢٤)',
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 14,
-                  letterSpacing: 0.5,
-                ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'البقرة: ٣٢ — تلاوة الشيخ الطبلاوي',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.6),
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: () {
+                      setState(() => _muted = !_muted);
+                      AppAudio.setMuted(_muted);
+                    },
+                    child: Icon(
+                      _muted ? Icons.volume_off : Icons.volume_up,
+                      color: gold,
+                      size: 18,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 34),
+              const SizedBox(height: 22),
               // الصدقة الجارية
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                    const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.06),
                   borderRadius: BorderRadius.circular(40),
                   border: Border.all(color: gold.withOpacity(0.85), width: 1.4),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.volunteer_activism, color: gold, size: 20),
-                    SizedBox(width: 10),
+                    const Icon(Icons.volunteer_activism,
+                        color: gold, size: 20),
+                    const SizedBox(width: 10),
                     Text(
-                      'صدقة جارية على روح والديه',
-                      style: TextStyle(
+                      L('Ongoing charity on the soul of his parents',
+                          'صدقة جارية على روح والديه'),
+                      style: const TextStyle(
                         color: gold,
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+              const Text(
+                '﴿ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا ﴾',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  height: 1.8,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const Text(
+                '(سورة الإسراء: ٢٤)',
+                style: TextStyle(
+                  color: gold,
+                  fontSize: 12,
+                  letterSpacing: 0.5,
+                ),
+              ),
               const Spacer(flex: 3),
-              // الدخول
               InkWell(
                 borderRadius: BorderRadius.circular(30),
                 onTap: _goHome,
@@ -112,9 +151,9 @@ class _SplashScreenState extends State<SplashScreen> {
                     color: gold,
                     borderRadius: BorderRadius.circular(30),
                   ),
-                  child: const Text(
-                    'اضغط للدخول',
-                    style: TextStyle(
+                  child: Text(
+                    L('Tap to enter', 'اضغط للدخول'),
+                    style: const TextStyle(
                       color: navy,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -124,10 +163,15 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                L(
+                  'Dr. Ahmed Nasr Tawfiq — Specialist & Consultant of Internal Medicine and Surgery of Companion Animals',
+                  'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                ),
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.55),
-                  fontSize: 12,
+                  fontSize: 11.5,
+                  height: 1.5,
                 ),
               ),
             ],

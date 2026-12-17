@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/symptom_images.dart';
 import '../widgets/ui.dart';
 import 'checker_screen.dart';
@@ -11,7 +12,8 @@ class SymptomGalleryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cats = symptomImagesByCategory();
     return Scaffold(
-      appBar: AppBar(title: const Text('صور الأعراض الاسترشادية')),
+      appBar: AppBar(
+          title: Text(L('Visual Symptom Guide', 'صور الأعراض الاسترشادية'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -25,8 +27,10 @@ class SymptomGalleryScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${kSymptomImages.length} صورة استرشادية — اضغط أي صورة لتكبيرها، '
-                    'ثم "اختر في التشخيص" لملء شاشة الأعراض تلقائياً.',
+                    L('${kSymptomImages.length} reference images — tap to enlarge, '
+                        'then "Use in diagnosis" to pre-fill the checker.',
+                        '${kSymptomImages.length} صورة استرشادية — اضغط أي صورة لتكبيرها، '
+                        'ثم "اختر في التشخيص" لملء شاشة الأعراض تلقائياً.'),
                     style: const TextStyle(fontSize: 12.5, height: 1.5),
                   ),
                 ),
@@ -36,7 +40,9 @@ class SymptomGalleryScreen extends StatelessWidget {
           ...cats.entries.map((c) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionTitle(text: c.key, icon: Icons.category_outlined),
+                  SectionTitle(
+                      text: galleryCatLabel(c.key),
+                      icon: Icons.category_outlined),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -94,7 +100,7 @@ class _SymptomImageCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.title,
+                    symptomLabelById(item.symptomId, item.title),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 13.5),
                     maxLines: 1,
@@ -147,7 +153,7 @@ class _SymptomImageCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              item.title,
+              symptomLabelById(item.symptomId, item.title),
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontWeight: FontWeight.bold, fontSize: 18),
@@ -178,7 +184,7 @@ class _SymptomImageCard extends StatelessWidget {
                 );
               },
               icon: const Icon(Icons.checklist),
-              label: const Text('اختر في التشخيص'),
+              label: Text(L('Use in diagnosis', 'اختر في التشخيص')),
             ),
             const SizedBox(height: 8),
           ],

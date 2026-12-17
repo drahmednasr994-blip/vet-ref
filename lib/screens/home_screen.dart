@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/ui.dart';
+import '../l10n/lang.dart';
 import 'drugs_screen.dart';
 import 'dose_calc_screen.dart';
 import 'checker_screen.dart';
@@ -11,6 +12,7 @@ import 'pet_guide_screen.dart';
 import 'symptom_gallery_screen.dart';
 import 'navle_screen.dart';
 import '../data/daily_facts.dart';
+import '../data/daily_facts_en.dart';
 
 class _NavItem {
   final String ar;
@@ -54,6 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   void _showAllFacts() {
+    final facts = AppLang.isEn ? kDailyFactsEn : kDailyFacts;
+    final today = AppLang.isEn ? factIndexOfTodayEn() : factIndexOfToday();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -69,30 +73,32 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: ctrl,
           padding: const EdgeInsets.all(16),
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.lightbulb, color: kAccent),
-                SizedBox(width: 8),
+                const Icon(Icons.lightbulb, color: kAccent),
+                const SizedBox(width: 8),
                 Text(
-                  'كل الحقائق البيطرية اليومية',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  L('All daily veterinary facts', 'كل الحقائق البيطرية اليومية'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              'تتحدث تلقائياً كل يوم — اليوم رقم ${factIndexOfToday()} من ${kDailyFacts.length}.',
+              L('Updates automatically every day — today is #$today of ${facts.length}.',
+                  'تتحدث تلقائياً كل يوم — اليوم رقم $today من ${facts.length}.'),
               style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
             ),
             const Divider(height: 22),
-            ...kDailyFacts.asMap().entries.map((e) => Padding(
+            ...facts.asMap().entries.map((e) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CircleAvatar(
                         radius: 13,
-                        backgroundColor: e.key + 1 == factIndexOfToday()
+                        backgroundColor: e.key + 1 == today
                             ? kAccent
                             : Colors.grey.shade200,
                         child: Text(
@@ -100,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: e.key + 1 == factIndexOfToday()
+                            color: e.key + 1 == today
                                 ? Colors.white
                                 : Colors.grey.shade700,
                           ),
@@ -126,7 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Vet — التطبيق البيطري الشامل'),
+        title: Text(L('Vet — Comprehensive Veterinary App',
+            'Vet — التطبيق البيطري الشامل')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -141,10 +148,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'إعداد: د. أحمد نصر توفيق\nأخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+              Text(
+                L(
+                  'By: Dr. Ahmed Nasr Tawfiq\nSpecialist & Consultant of Internal Medicine and Surgery of Companion Animals',
+                  'إعداد: د. أحمد نصر توفيق\nأخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                ),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
                   color: kBrandDark,
@@ -152,17 +162,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-            'تطبيق يجمع أهم المراجع البيطرية العالمية (مرجع ميرك، '
-            'The 5-Minute Veterinary Consult، Plumb\'s) مع قاعدة أدوية بيطرية '
-            'شاملة تشمل الأدوية المصرية المتداولة.\n\n'
-            'يتضمن:\n'
-            '• حاسبة جرعات حسب وزن ونوع الحيوان\n'
-            '• تشخيص بالأعراض مع العلاج الأنسب في مصر\n'
-            '• تحليل مساعد لصور الأشعة\n'
-            '• فيديوهات تعليمية للأشعة والسونار والعمليات\n\n'
-            'جميع البيانات إرشادية ويجب مراجعة الطبيب البيطري المعتمد.',
-                style: TextStyle(height: 1.6, fontSize: 13.5),
+              Text(
+                L(
+                  'An app combining the leading global veterinary references '
+                  '(Merck, The 5-Minute Veterinary Consult, Plumb\'s) with a '
+                  'comprehensive drug database including medicines used in Egypt.\n\n'
+                  'Includes:\n'
+                  '• Dose calculator by weight & species\n'
+                  '• Diagnosis by signs with treatments used in Egypt\n'
+                  '• Assisted X-ray image analysis\n'
+                  '• Educational videos on imaging & surgery\n\n'
+                  'All data is advisory — consult a licensed veterinarian.',
+                  'تطبيق يجمع أهم المراجع البيطرية العالمية (مرجع ميرك، '
+                  'The 5-Minute Veterinary Consult، Plumb\'s) مع قاعدة أدوية بيطرية '
+                  'شاملة تشمل الأدوية المصرية المتداولة.\n\n'
+                  'يتضمن:\n'
+                  '• حاسبة جرعات حسب وزن ونوع الحيوان\n'
+                  '• تشخيص بالأعراض مع العلاج الأنسب في مصر\n'
+                  '• تحليل مساعد لصور الأشعة\n'
+                  '• فيديوهات تعليمية للأشعة والسونار والعمليات\n\n'
+                  'جميع البيانات إرشادية ويجب مراجعة الطبيب البيطري المعتمد.',
+                ),
+                style: const TextStyle(height: 1.6, fontSize: 13.5),
               ),
               const SizedBox(height: 14),
               const Divider(color: kAccent, thickness: 0.8),
@@ -193,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('تمام'),
+            child: Text(L('OK', 'تمام')),
           ),
         ],
       ),
@@ -202,6 +223,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final factLabel = AppLang.isEn ? factIndexOfTodayEn() : factIndexOfToday();
+    final factCount =
+        AppLang.isEn ? kDailyFactsEn.length : kDailyFacts.length;
+    final factText = AppLang.isEn ? factOfTodayEn() : factOfToday();
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -237,11 +263,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Vet',
                             style: TextStyle(
                               color: Colors.white,
@@ -251,8 +277,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           Text(
-                            'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
-                            style: TextStyle(
+                            L(
+                              'Dr. Ahmed Nasr Tawfiq — Specialist & Consultant of Internal Medicine and Surgery of Companion Animals',
+                              'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                            ),
+                            style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 11.5,
                               height: 1.4,
@@ -262,9 +291,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     IconButton(
+                      onPressed: () => AppLang.toggle(),
+                      icon: const Icon(Icons.translate, color: Colors.white),
+                      tooltip: L('العربية', 'English'),
+                    ),
+                    IconButton(
                       onPressed: _showAbout,
                       icon: const Icon(Icons.info_outline, color: Colors.white),
-                      tooltip: 'عن التطبيق',
+                      tooltip: L('About', 'عن التطبيق'),
                     ),
                   ],
                 ),
@@ -294,7 +328,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'معلومة اليوم (${factIndexOfToday()}/${kDailyFacts.length}) — اضغط لعرض كل الحقائق',
+                                L(
+                                  "Today's fact ($factLabel/$factCount) — tap to see all",
+                                  'معلومة اليوم ($factLabel/$factCount) — اضغط لعرض كل الحقائق',
+                                ),
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -303,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                factOfToday(),
+                                factText,
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   height: 1.55,
@@ -364,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              item.ar,
+                              L(item.en, item.ar),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontSize: 14.5,
@@ -374,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              item.en,
+                              L(item.ar, item.en),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 10.5,
@@ -388,9 +425,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
               ),
-              const DisclaimerBar(
-                text: 'المحتوى إرشادي للأساتذة والأطباء البيطريين ولا يغني عن '
-                    'التشخيص السريري واستشارة طبيب بيطري معتمد.',
+              DisclaimerBar(
+                text: L(
+                  'Advisory content for veterinary professionals — does not replace '
+                  'clinical examination and consultation with a licensed veterinarian.',
+                  'المحتوى إرشادي للأساتذة والأطباء البيطريين ولا يغني عن '
+                      'التشخيص السريري واستشارة طبيب بيطري معتمد.',
+                ),
               ),
             ],
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/books.dart';
+import '../data/featured_books.dart';
 import '../data/navle_books.dart';
 import '../widgets/ui.dart';
 
@@ -42,19 +44,20 @@ class BookCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    book.title,
+                    L(book.titleEn ?? book.title, book.title),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    book.subtitle,
+                    L(book.subtitleEn ?? book.subtitle, book.subtitle),
                     style: TextStyle(
                         fontSize: 12.5, color: Colors.grey.shade600),
                   ),
                   const SizedBox(height: 8),
                   Pill(
-                    text: '${book.chapters.length} فصول',
+                    text: L('${book.chapters.length} chapters',
+                        '${book.chapters.length} فصول'),
                     color: kBrandColor,
                   ),
                 ],
@@ -74,11 +77,12 @@ class BooksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المكتبة البيطرية (أوفلاين)')),
+      appBar: AppBar(
+          title: Text(L('Offline Veterinary Library', 'المكتبة البيطرية (أوفلاين)'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
-          const AppCard(
+          AppCard(
             color: Color(0xFFE8EAF6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +91,8 @@ class BooksScreen extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'كتب كاملة مدمجة داخل التطبيق — تُقرأ في أي وقت بدون إنترنت ولا باقات.',
+                    L('Full books embedded in the app — read anytime, no internet or data needed.',
+                        'كتب كاملة مدمجة داخل التطبيق — تُقرأ في أي وقت بدون إنترنت ولا باقات.'),
                     style: TextStyle(fontSize: 13, height: 1.5),
                   ),
                 ),
@@ -95,6 +100,12 @@ class BooksScreen extends StatelessWidget {
             ),
           ),
           ...kBooks.map((b) => BookCard(book: b)),
+          const SizedBox(height: 4),
+          SectionTitle(
+              text: L('Featured reference & NAVLE books',
+                  'الكتب المرجعية والنايفلي المميزة'),
+              icon: Icons.star_outline),
+          ...kFeaturedBooks.map((b) => BookCard(book: b)),
           const SizedBox(height: 8),
         ],
       ),
@@ -109,11 +120,13 @@ class NavleBooksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('كتب مراجعة النافلي (أوفلاين)')),
+      appBar: AppBar(
+          title: Text(L('NAVLE Review Books (Offline)',
+              'كتب مراجعة النافلي (أوفلاين)'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
-          const AppCard(
+          AppCard(
             color: Color(0xFFFFF3E0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,8 +135,9 @@ class NavleBooksScreen extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'ملخصات مراجعة امتحان الترخيص البيطري (NAVLE) — '
-                    'موضوعات كاملة تُقرأ بدون إنترنت.',
+                    L('NAVLE exam review summaries — full topics readable offline.',
+                        'ملخصات مراجعة امتحان الترخيص البيطري (NAVLE) — '
+                        'موضوعات كاملة تُقرأ بدون إنترنت.'),
                     style: TextStyle(fontSize: 13, height: 1.5),
                   ),
                 ),
@@ -147,12 +161,13 @@ class BookReaderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(book.title)),
+      appBar: AppBar(
+          title: Text(L(book.titleEn ?? book.title, book.title))),
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
           Text(
-            book.subtitle,
+            L(book.subtitleEn ?? book.subtitle, book.subtitle),
             style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
           ),
           const SizedBox(height: 10),

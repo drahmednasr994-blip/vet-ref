@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../l10n/lang.dart';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -39,8 +40,9 @@ class _XrayScreenState extends State<XrayScreen> {
         });
       }
     } catch (e) {
-      setState(() => _pickError =
-          'تعذر فتح معرض الصور — تأكد من صلاحية الوصول للصور في إعدادات الجهاز.');
+      setState(() => _pickError = L(
+          'Could not open the gallery — check photo permissions in device settings.',
+          'تعذر فتح معرض الصور — تأكد من صلاحية الوصول للصور في إعدادات الجهاز.'));
     }
   }
 
@@ -51,12 +53,15 @@ class _XrayScreenState extends State<XrayScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تحليل صورة أشعة')),
+      appBar: AppBar(
+          title: Text(L('X-ray Analysis', 'تحليل صورة أشعة'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
           // ===== الخطوة 1: الصورة =====
-          const SectionTitle(text: '1) ارفع صورة الأشعة', icon: Icons.photo_camera),
+          SectionTitle(
+              text: L('1) Upload the X-ray image', '1) ارفع صورة الأشعة'),
+              icon: Icons.photo_camera),
           if (_imageBytes == null)
             InkWell(
               onTap: _pickImage,
@@ -77,10 +82,12 @@ class _XrayScreenState extends State<XrayScreen> {
                     Icon(Icons.upload_file,
                         size: 44, color: kBrandColor.withOpacity(0.7)),
                     const SizedBox(height: 8),
-                    const Text('اضغط لاختيار صورة الأشعة من المعرض',
-                        style: TextStyle(
+                    Text(L('Tap to pick an X-ray from your gallery',
+                        'اضغط لاختيار صورة الأشعة من المعرض'),
+                        style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 14)),
-                    Text('أو من كاميرا الفحص مباشرة',
+                    Text(L('or capture it with the clinic camera',
+                        'أو من كاميرا الفحص مباشرة'),
                         style: TextStyle(
                             fontSize: 12, color: Colors.grey.shade600)),
                   ],
@@ -108,7 +115,7 @@ class _XrayScreenState extends State<XrayScreen> {
                     TextButton.icon(
                       onPressed: _pickImage,
                       icon: const Icon(Icons.swap_horiz),
-                      label: const Text('تغيير الصورة'),
+                      label: Text(L('Change image', 'تغيير الصورة')),
                     ),
                     TextButton.icon(
                       onPressed: () => setState(() {
@@ -117,7 +124,7 @@ class _XrayScreenState extends State<XrayScreen> {
                         _findings.clear();
                       }),
                       icon: const Icon(Icons.delete_outline),
-                      label: const Text('حذف'),
+                      label: Text(L('Remove', 'حذف')),
                     ),
                   ],
                 ),
@@ -129,7 +136,7 @@ class _XrayScreenState extends State<XrayScreen> {
               child: Text(_pickError!,
                   style: const TextStyle(color: Color(0xFFC62828), fontSize: 12)),
             ),
-          const AppCard(
+          AppCard(
             color: Color(0xFFE8EAF6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,8 +145,10 @@ class _XrayScreenState extends State<XrayScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'بعد رفع الصورة، حدّد ما تراه فيها من مؤشرات — يعطيك التطبيق '
-                    'الاحتمالات السريرية الأقرب مرتبة بنسبة المطابقة.',
+                    L('After uploading, tick what you see — the app ranks the '
+                        'closest clinical possibilities by match score.',
+                        'بعد رفع الصورة، حدّد ما تراه فيها من مؤشرات — يعطيك التطبيق '
+                        'الاحتمالات السريرية الأقرب مرتبة بنسبة المطابقة.'),
                     style: TextStyle(fontSize: 12.5, height: 1.5),
                   ),
                 ),
@@ -149,13 +158,16 @@ class _XrayScreenState extends State<XrayScreen> {
           const SizedBox(height: 6),
 
           // ===== الخطوة 2: المنطقة =====
-          const SectionTitle(text: '2) منطقة التصوير', icon: Icons.crop_free),
+          SectionTitle(
+              text: L('2) Imaging region', '2) منطقة التصوير'),
+              icon: Icons.crop_free),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: kXrayRegions
                 .map((r) => ChoiceChip(
-                      label: Text(r.ar, style: const TextStyle(fontSize: 12)),
+                      label: Text(L(r.en, r.ar),
+                          style: const TextStyle(fontSize: 12)),
                       selected: _regionId == r.id,
                       onSelected: (_) => setState(() {
                         _regionId = r.id;
@@ -175,7 +187,7 @@ class _XrayScreenState extends State<XrayScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'نصيحة التصوير: ${_region.tip}',
+                    L('Positioning tip: ${_region.tip}', 'نصيحة التصوير: ${_region.tip}'),
                     style: const TextStyle(fontSize: 12.5, height: 1.5),
                   ),
                 ),
@@ -184,8 +196,9 @@ class _XrayScreenState extends State<XrayScreen> {
           ),
 
           // ===== الخطوة 3: المؤشرات =====
-          const SectionTitle(
-              text: '3) ماذا ترى في الصورة؟', icon: Icons.visibility_outlined),
+          SectionTitle(
+              text: L('3) What do you see?', '3) ماذا ترى في الصورة؟'),
+              icon: Icons.visibility_outlined),
           ..._region.findings.map((f) => CheckboxListTile(
                 dense: true,
                 controlAffinity: ListTileControlAffinity.leading,
@@ -207,12 +220,14 @@ class _XrayScreenState extends State<XrayScreen> {
 
           // ===== النتائج =====
           if (_findings.isNotEmpty) ...[
-            const SectionTitle(
-                text: '4) الاحتمالات المرتبة', icon: Icons.analytics_outlined),
+            SectionTitle(
+                text: L('4) Ranked possibilities', '4) الاحتمالات المرتبة'),
+                icon: Icons.analytics_outlined),
             if (_results.isEmpty)
-              const EmptyHint(
+              EmptyHint(
                 icon: Icons.search,
-                text: 'اختر مؤشراً واحداً على الأقل لعرض الاحتمالات.',
+                text: L('Select at least one finding to see possibilities.',
+                    'اختر مؤشراً واحداً على الأقل لعرض الاحتمالات.'),
               ),
             ..._results.map((r) => AppCard(
                   child: Column(
@@ -228,7 +243,8 @@ class _XrayScreenState extends State<XrayScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              '${r.hits} مؤشر${r.hits > 2 ? 'ات' : ''}',
+                              L('${r.hits} sign${r.hits > 1 ? 's' : ''}',
+                                  '${r.hits} مؤشر${r.hits > 2 ? 'ات' : ''}'),
                               style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -257,10 +273,13 @@ class _XrayScreenState extends State<XrayScreen> {
                   ),
                 )),
           ],
-          const DisclaimerBar(
-            text: 'هذا تحليل إرشادي مبني على مؤشرات القراءة الإكلينيكية وليس '
+          DisclaimerBar(
+            text: L('An advisory analysis based on clinical reading signs — not a '
+                'substitute for a specialist veterinary radiologist. Review with a '
+                'licensed vet before any procedure, especially surgery.',
+                'هذا تحليل إرشادي مبني على مؤشرات القراءة الإكلينيكية وليس '
                 'بديلاً عن رادولوجي بيطري متخصص — راجع الصورة مع طبيب بيطري '
-                'معتمد قبل أي إجراء، وخصوصاً في الجراحة.',
+                'معتمد قبل أي إجراء، وخصوصاً في الجراحة.'),
           ),
         ],
       ),

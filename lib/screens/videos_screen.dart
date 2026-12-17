@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/videos.dart';
 import '../widgets/ui.dart';
@@ -19,7 +20,9 @@ class _VideosScreenState extends State<VideosScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر فتح يوتيوب')),
+          SnackBar(
+              content: Text(L('Could not open YouTube',
+                  'تعذر فتح يوتيوب'))),
         );
       }
     }
@@ -52,7 +55,8 @@ class _VideosScreenState extends State<VideosScreen> {
     final list = kVideos.where((v) => v.cat == _cat).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('فيديوهات تعليمية')),
+      appBar: AppBar(
+          title: Text(L('Educational Videos', 'فيديوهات تعليمية'))),
       body: Column(
         children: [
           Container(
@@ -60,9 +64,10 @@ class _VideosScreenState extends State<VideosScreen> {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             child: Column(
               children: [
-                const Text(
-                  'شروحات عملية: تصوير الأشعة، السونار، والعمليات',
-                  style: TextStyle(color: Colors.white, fontSize: 13.5),
+                Text(
+                  L('Practical tutorials: radiography, ultrasound & surgery',
+                      'شروحات عملية: تصوير الأشعة، السونار، والعمليات'),
+                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -73,7 +78,7 @@ class _VideosScreenState extends State<VideosScreen> {
                               child: ChoiceChip(
                                 label: Center(
                                   child: Text(
-                                    e.value,
+                                    L(kVideoCatEn[e.key] ?? e.value, e.value),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: _cat == e.key
@@ -137,7 +142,8 @@ class _VideosScreenState extends State<VideosScreen> {
                                 FilledButton.tonalIcon(
                                   onPressed: () => _open(v.url),
                                   icon: const Icon(Icons.play_arrow, size: 18),
-                                  label: const Text('شاهد على يوتيوب'),
+                                  label: Text(
+                                      L('Watch on YouTube', 'شاهد على يوتيوب')),
                                   style: FilledButton.styleFrom(
                                     backgroundColor:
                                         _color(v.cat).withOpacity(0.15),
@@ -155,10 +161,13 @@ class _VideosScreenState extends State<VideosScreen> {
               },
             ),
           ),
-          const DisclaimerBar(
-            text: 'الروابط تفتح نتائج بحث يوتيوب المخصصة لكل موضوع — اختر '
+          DisclaimerBar(
+            text: L(
+                'Links open curated YouTube searches per topic — pick the best '
+                'video from a channel you trust, preferably veterinary education channels.',
+                'الروابط تفتح نتائج بحث يوتيوب المخصصة لكل موضوع — اختر '
                 'الفيديو الأنسب من القناة التي تثق بها، ويفضل القنوات التعليمية '
-                'المتخصصة في الطب البيطري.',
+                'المتخصصة في الطب البيطري.'),
           ),
         ],
       ),

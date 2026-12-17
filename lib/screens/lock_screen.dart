@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../widgets/ui.dart';
 import 'home_screen.dart';
 
@@ -47,7 +48,8 @@ class _LockScreenState extends State<LockScreen> {
       });
     } else {
       setState(() {
-        _error = 'كلمة السر غير صحيحة — حاول مرة أخرى';
+        _error = L('Incorrect password — try again',
+            'كلمة السر غير صحيحة — حاول مرة أخرى');
         _entered = '';
       });
     }
@@ -140,7 +142,8 @@ class _LockScreenState extends State<LockScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'أدخل كلمة السر للدخول',
+                L('Enter your password to continue',
+                    'أدخل كلمة السر للدخول'),
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.75),
                   fontSize: 14,
@@ -182,7 +185,10 @@ class _LockScreenState extends State<LockScreen> {
               ),
               const Spacer(),
               Text(
-                'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                L(
+                  'Dr. Ahmed Nasr Tawfiq — Specialist & Consultant of Internal Medicine and Surgery of Companion Animals',
+                  'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.45),

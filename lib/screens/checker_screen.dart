@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 import '../data/drugs.dart';
 import '../data/symptoms.dart';
 import '../engine/diagnosis_engine.dart';
@@ -37,29 +38,27 @@ class _CheckerScreenState extends State<CheckerScreen> {
     _recalc();
   }
 
-  /// تجمعات سريرية شائعة — ضغطة واحدة تضيف عدة أعراض
-  static const Map<String, List<String>> _presets = {
-    'إسهال وقيء وجفاف': [
-      'diarrhea',
-      'vomiting',
-      'dehydration',
-      'anorexia',
-      'depression',
-    ],
-    'حمى وإفرازات تنفسية': ['fever', 'cough', 'nasal_discharge', 'dyspnea'],
-    'حكة وقشور جلدية': ['pruritus', 'crusts', 'alopecia', 'skin_nodules'],
-    'خمول وفقدان شهية': ['depression', 'anorexia', 'weakness', 'weight_loss'],
-    'أعراض عصبية': ['convulsions', 'ataxia', 'circling', 'aggression'],
-    'إجهاض وركود مشيمة': [
-      'abortion',
-      'vaginal_discharge',
-      'retained_placenta',
-    ],
-    'عرج وتورم مفصل': ['lameness', 'joint_swelling', 'fever'],
-    'نفوق مفاجئ': ['sudden_death', 'cluster_deaths'],
-    'بول دموي': ['hematuria', 'anuria'],
-    'قيء ودم بالبراز': ['vomiting', 'bloody_diarrhea', 'dehydration'],
-  };
+  /// تجمعات سريرية شائعة — ضغطة واحدة تضيف عدة أعراض (EN/AR)
+  static const List<(String, String, List<String>)> _presets = [
+    ('Diarrhea, vomiting & dehydration', 'إسهال وقيء وجفاف',
+        ['diarrhea', 'vomiting', 'dehydration', 'anorexia', 'depression']),
+    ('Fever & respiratory discharge', 'حمى وإفرازات تنفسية',
+        ['fever', 'cough', 'nasal_discharge', 'dyspnea']),
+    ('Itchy, crusty skin', 'حكة وقشور جلدية',
+        ['pruritus', 'crusts', 'alopecia', 'skin_nodules']),
+    ('Lethargy & appetite loss', 'خمول وفقدان شهية',
+        ['depression', 'anorexia', 'weakness', 'weight_loss']),
+    ('Neurologic signs', 'أعراض عصبية',
+        ['convulsions', 'ataxia', 'circling', 'aggression']),
+    ('Abortion & retained placenta', 'إجهاض وركود مشيمة',
+        ['abortion', 'vaginal_discharge', 'retained_placenta']),
+    ('Lameness & joint swelling', 'عرج وتورم مفصل',
+        ['lameness', 'joint_swelling', 'fever']),
+    ('Sudden death', 'نفوق مفاجئ', ['sudden_death', 'cluster_deaths']),
+    ('Blood in urine', 'بول دموي', ['hematuria', 'anuria']),
+    ('Vomiting & bloody stool', 'قيء ودم بالبراز',
+        ['vomiting', 'bloody_diarrhea', 'dehydration']),
+  ];
 
   void _recalc() {
     _results = runDiagnosis(
@@ -92,7 +91,7 @@ class _CheckerScreenState extends State<CheckerScreen> {
     return CheckboxListTile(
       dense: true,
       controlAffinity: ListTileControlAffinity.leading,
-      title: Text(s.ar, style: const TextStyle(fontSize: 13.5)),
+      title: Text(symptomLabel(s), style: const TextStyle(fontSize: 13.5)),
       value: _selected.contains(s.id),
       onChanged: (_) => setState(() {
         if (_selected.contains(s.id)) {
@@ -111,12 +110,12 @@ class _CheckerScreenState extends State<CheckerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تشخيص بالأعراض'),
+        title: Text(L('Symptom Diagnosis', 'تشخيص بالأعراض')),
         actions: [
           IconButton(
             onPressed: _selected.isEmpty ? null : _clear,
             icon: const Icon(Icons.refresh),
-            tooltip: 'مسح الاختيارات',
+            tooltip: L('Clear selection', 'مسح الاختيارات'),
           ),
         ],
       ),
@@ -124,13 +123,14 @@ class _CheckerScreenState extends State<CheckerScreen> {
         padding: const EdgeInsets.all(12),
         children: [
           // اختيار نوع الحيوان
-          const SectionTitle(text: '1) نوع الحيوان', icon: Icons.pets),
+          SectionTitle(
+              text: L('1) Animal species', '1) نوع الحيوان'), icon: Icons.pets),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: [
               ChoiceChip(
-                label: const Text('الكل'),
+                label: Text(L('All', 'الكل')),
                 selected: _species == null,
                 onSelected: (_) => setState(() {
                   _species = null;
@@ -138,7 +138,8 @@ class _CheckerScreenState extends State<CheckerScreen> {
                 }),
               ),
               ...kSpecies.entries.map((e) => ChoiceChip(
-                    label: Text(e.value, style: const TextStyle(fontSize: 12)),
+                    label: Text(speciesName(e.key),
+                        style: const TextStyle(fontSize: 12)),
                     selected: _species == e.key,
                     onSelected: (_) => setState(() {
                       _species = e.key;
@@ -150,19 +151,22 @@ class _CheckerScreenState extends State<CheckerScreen> {
           const SizedBox(height: 8),
 
           // تجمعات سريرية جاهزة — ضغطة واحدة
-          const SectionTitle(
-              text: 'تجمعات شائعة — ضغطة واحدة', icon: Icons.bolt),
+          SectionTitle(
+              text: L('Common syndromes — one tap',
+                  'تجمعات شائعة — ضغطة واحدة'),
+              icon: Icons.bolt),
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: _presets.entries.map((p) {
-              final active = p.value.every(_selected.contains);
+            children: _presets.map((p) {
+              final active = p.$3.every(_selected.contains);
               return FilterChip(
-                label: Text(p.key, style: const TextStyle(fontSize: 12)),
+                label: Text(L(p.$1, p.$2),
+                    style: const TextStyle(fontSize: 12)),
                 selected: active,
                 selectedColor: kBrandColor.withOpacity(0.2),
                 checkmarkColor: kBrandColor,
-                onSelected: (_) => _togglePreset(p.value),
+                onSelected: (_) => _togglePreset(p.$3),
               );
             }).toList(),
           ),
@@ -172,7 +176,8 @@ class _CheckerScreenState extends State<CheckerScreen> {
           TextField(
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
-              hintText: 'اكتب عرضاً... مثال: حمى، إسهال، عرج',
+              hintText: L('Type a sign... e.g. fever, diarrhea, lameness',
+                  'اكتب عرضاً... مثال: حمى، إسهال، عرج'),
               hintStyle: const TextStyle(fontSize: 13),
               prefixIcon: const Icon(Icons.search),
               isDense: true,
@@ -193,7 +198,8 @@ class _CheckerScreenState extends State<CheckerScreen> {
                   orElse: () => Symptom(id: id, ar: id, group: ''),
                 );
                 return InputChip(
-                  label: Text(s.ar, style: const TextStyle(fontSize: 12)),
+                  label: Text(symptomLabel(s),
+                      style: const TextStyle(fontSize: 12)),
                   deleteIconColor: kBrandColor,
                   onDeleted: () => setState(() {
                     _selected.remove(id);
@@ -208,19 +214,23 @@ class _CheckerScreenState extends State<CheckerScreen> {
           // النتائج أولاً
           if (_selected.isNotEmpty) ...[
             SectionTitle(
-                text: '2) النتائج المتوقعة (${_results.length})',
+                text: L('2) Likely diagnoses (${_results.length})',
+                    '2) النتائج المتوقعة (${_results.length})'),
                 icon: Icons.assignment_outlined),
             if (_results.isEmpty)
-              const AppCard(
-                color: Color(0xFFFFF3E0),
+              AppCard(
+                color: const Color(0xFFFFF3E0),
                 child: Row(
                   children: [
-                    Icon(Icons.search, color: kAccent),
-                    SizedBox(width: 8),
+                    const Icon(Icons.search, color: kAccent),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'لا توجد أمراض مطابقة لهذه الأعراض مع هذا النوع — جرّب نوعاً آخر أو أضف أعراضًا.',
-                        style: TextStyle(fontSize: 13),
+                        L(
+                          'No diseases match these signs for this species — try another species or add signs.',
+                          'لا توجد أمراض مطابقة لهذه الأعراض مع هذا النوع — جرّب نوعاً آخر أو أضف أعراضًا.',
+                        ),
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
@@ -232,19 +242,23 @@ class _CheckerScreenState extends State<CheckerScreen> {
 
           // قائمة الأعراض (بحث أو تصفح بالمجموعات)
           if (_query.trim().isEmpty) ...[
-            const SectionTitle(
-                text: '3) اختر الأعراض الظاهرة (أو استخدم البحث أعلاه)',
+            SectionTitle(
+                text: L('3) Select observed signs (or use search above)',
+                    '3) اختر الأعراض الظاهرة (أو استخدم البحث أعلاه)'),
                 icon: Icons.checklist),
             ...groups.entries.map((g) => Card(
                   child: ExpansionTile(
                     shape: const Border(),
                     title: Text(
-                      g.key,
+                      groupLabel(g.key),
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     subtitle: Text(
-                      '${g.value.where((s) => _selected.contains(s.id)).length} / ${g.value.length} مُختارة',
+                      L(
+                        '${g.value.where((s) => _selected.contains(s.id)).length} / ${g.value.length} selected',
+                        '${g.value.where((s) => _selected.contains(s.id)).length} / ${g.value.length} مُختارة',
+                      ),
                       style:
                           const TextStyle(fontSize: 11, color: kBrandColor),
                     ),
@@ -253,13 +267,20 @@ class _CheckerScreenState extends State<CheckerScreen> {
                 )),
           ] else ...[
             Builder(builder: (context) {
+              final q = _query.trim();
+              final ql = q.toLowerCase();
               final hits = kSymptoms
-                  .where((s) => s.ar.contains(_query.trim()))
+                  .where((s) =>
+                      s.ar.contains(q) ||
+                      (s.en?.toLowerCase().contains(ql) ?? false))
                   .toList();
               if (hits.isEmpty) {
-                return const EmptyHint(
+                return EmptyHint(
                   icon: Icons.search_off,
-                  text: 'لا يوجد عرض بهذا الاسم — جرّب كلمة أقصر مثل: حمى، سعال، عرج',
+                  text: L(
+                    'No sign with that name — try a shorter word like fever, cough, lameness',
+                    'لا يوجد عرض بهذا الاسم — جرّب كلمة أقصر مثل: حمى، سعال، عرج',
+                  ),
                 );
               }
               return Card(
@@ -269,10 +290,14 @@ class _CheckerScreenState extends State<CheckerScreen> {
               );
             }),
           ],
-          const DisclaimerBar(
-            text: 'التشخيص إرشادي مبني على مطابقة الأعراض فقط — بعض الأمراض '
-                'تشترك في الأعراض نفسها ولا بد من الفحص السريري والمخبري '
-                '(دم، براز، لبّ) لتأكيد التشخيص.',
+          DisclaimerBar(
+            text: L(
+              'Diagnosis is based only on sign matching — several diseases share '
+              'signs, and clinical & lab tests (blood, stool, milk) are required to confirm.',
+              'التشخيص إرشادي مبني على مطابقة الأعراض فقط — بعض الأمراض '
+              'تشترك في الأعراض نفسها ولا بد من الفحص السريري والمخبري '
+              '(دم، براز، لبّ) لتأكيد التشخيص.',
+            ),
           ),
         ],
       ),
@@ -290,7 +315,7 @@ class _ResultCard extends StatelessWidget {
       (x) => x.id == id,
       orElse: () => Symptom(id: id, ar: id, group: ''),
     );
-    return s.ar;
+    return symptomLabel(s);
   }
 
   @override
@@ -316,17 +341,19 @@ class _ResultCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            d.ar,
+                            L(d.en, d.ar),
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 15.5),
                           ),
                         ),
                         if (d.emergency)
-                          const Pill(text: 'طوارئ', color: Color(0xFFC62828)),
+                          Pill(
+                              text: L('Emergency', 'طوارئ'),
+                              color: const Color(0xFFC62828)),
                       ],
                     ),
                     Text(
-                      d.en,
+                      L(d.ar, d.en),
                       style: TextStyle(
                           fontSize: 11.5, color: Colors.grey.shade600),
                     ),
@@ -354,7 +381,8 @@ class _ResultCard extends StatelessWidget {
           ),
           const Divider(),
           SectionTitle(
-              text: 'الأعراض المتطابقة (${result.matched.length})',
+              text: L('Matching signs (${result.matched.length})',
+                  'الأعراض المتطابقة (${result.matched.length})'),
               icon: Icons.check_circle_outline),
           Wrap(
             spacing: 5,
@@ -365,7 +393,8 @@ class _ResultCard extends StatelessWidget {
           ),
           if (result.missing.isNotEmpty) ...[
             SectionTitle(
-                text: 'أعراض ناقصة قد تؤكد التشخيص',
+                text: L('Missing signs that would confirm',
+                    'أعراض ناقصة قد تؤكد التشخيص'),
                 icon: Icons.radio_button_unchecked),
             Wrap(
               spacing: 5,
@@ -376,14 +405,26 @@ class _ResultCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 4),
-          KeyValue(k: 'العلاج في مصر', v: d.treatment, icon: Icons.medication),
-          KeyValue(k: 'التوقع', v: d.prognosis, icon: Icons.favorite_outline),
-          KeyValue(k: 'الوقاية', v: d.prevention, icon: Icons.shield_outlined),
-          KeyValue(k: 'المرجع', v: d.source, icon: Icons.menu_book_outlined),
+          KeyValue(
+              k: L('Treatment in Egypt', 'العلاج في مصر'),
+              v: d.treatment,
+              icon: Icons.medication),
+          KeyValue(
+              k: L('Prognosis', 'التوقع'),
+              v: d.prognosis,
+              icon: Icons.favorite_outline),
+          KeyValue(
+              k: L('Prevention', 'الوقاية'),
+              v: d.prevention,
+              icon: Icons.shield_outlined),
+          KeyValue(
+              k: L('Reference', 'المرجع'),
+              v: d.source,
+              icon: Icons.menu_book_outlined),
           if (d.species.isNotEmpty)
             KeyValue(
-                k: 'الأنواع',
-                v: d.species.map((s) => kSpecies[s] ?? s).join('، '),
+                k: L('Species', 'الأنواع'),
+                v: d.species.map(speciesName).join(L(', ', '، ')),
                 icon: Icons.pets),
         ],
       ),
