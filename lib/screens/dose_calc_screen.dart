@@ -169,9 +169,10 @@ class _ResultCard extends StatelessWidget {
 
     if (dose.perHead != null) {
       final t = dose.perHead!;
-      total = t == t.roundToDouble()
-          ? '${t.toStringAsFixed(0)} وحدة/مل (جرعة ثابتة للرأس)'
-          : '${t.toStringAsFixed(1)} وحدة/مل (جرعة ثابتة للرأس)';
+      final n = t == t.roundToDouble()
+          ? t.toStringAsFixed(0)
+          : t.toStringAsFixed(1);
+      total = '$n (جرعة ثابتة للرأس — الوحدة في نص الجرعة)';
     } else if (weight != null) {
       final w = weight!;
       if (dose.mgPerKg != null) {

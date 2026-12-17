@@ -6,6 +6,8 @@ import 'checker_screen.dart';
 import 'xray_screen.dart';
 import 'references_screen.dart';
 import 'videos_screen.dart';
+import 'books_screen.dart';
+import 'pet_guide_screen.dart';
 
 class _NavItem {
   final String ar;
@@ -34,6 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Color(0xFFC62828), CheckerScreen()),
     _NavItem('تحليل صورة أشعة', 'X-ray Analysis', Icons.monitor_heart_outlined,
         Color(0xFF6A1B9A), XrayScreen()),
+    _NavItem('الحيوانات المنزلية', 'Pets Guide', Icons.pets_outlined,
+        Color(0xFFD81B60), PetGuideScreen()),
+    _NavItem('المكتبة الأوفلاين', 'Offline Library', Icons.auto_stories,
+        Color(0xFF5D4037), BooksScreen()),
     _NavItem('المراجع البيطرية', 'References', Icons.menu_book_outlined,
         Color(0xFFEF6C00), ReferencesScreen()),
     _NavItem('فيديوهات تعليمية', 'Educational Videos', Icons.play_circle_outline,

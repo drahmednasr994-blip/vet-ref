@@ -5,7 +5,17 @@ import '../engine/diagnosis_engine.dart';
 import '../widgets/ui.dart';
 
 class CheckerScreen extends StatefulWidget {
-  const CheckerScreen({super.key});
+  /// أعراض مبدئية (تُستخدم عند الفتح من دليل الأمراض)
+  final List<String>? initialSymptoms;
+
+  /// نوع الحيوان المحدد مسبقاً
+  final String? initialSpecies;
+
+  const CheckerScreen({
+    super.key,
+    this.initialSymptoms,
+    this.initialSpecies,
+  });
 
   @override
   State<CheckerScreen> createState() => _CheckerScreenState();
@@ -14,7 +24,42 @@ class CheckerScreen extends StatefulWidget {
 class _CheckerScreenState extends State<CheckerScreen> {
   final Set<String> _selected = {};
   String? _species;
+  String _query = '';
   List<DiagnosisResult> _results = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialSpecies != null) _species = widget.initialSpecies;
+    if (widget.initialSymptoms != null) {
+      _selected.addAll(widget.initialSymptoms!);
+    }
+    _recalc();
+  }
+
+  /// تجمعات سريرية شائعة — ضغطة واحدة تضيف عدة أعراض
+  static const Map<String, List<String>> _presets = {
+    'إسهال وقيء وجفاف': [
+      'diarrhea',
+      'vomiting',
+      'dehydration',
+      'anorexia',
+      'depression',
+    ],
+    'حمى وإفرازات تنفسية': ['fever', 'cough', 'nasal_discharge', 'dyspnea'],
+    'حكة وقشور جلدية': ['pruritus', 'crusts', 'alopecia', 'skin_nodules'],
+    'خمول وفقدان شهية': ['depression', 'anorexia', 'weakness', 'weight_loss'],
+    'أعراض عصبية': ['convulsions', 'ataxia', 'circling', 'aggression'],
+    'إجهاض وركود مشيمة': [
+      'abortion',
+      'vaginal_discharge',
+      'retained_placenta',
+    ],
+    'عرج وتورم مفصل': ['lameness', 'joint_swelling', 'fever'],
+    'نفوق مفاجئ': ['sudden_death', 'cluster_deaths'],
+    'بول دموي': ['hematuria', 'anuria'],
+    'قيء ودم بالبراز': ['vomiting', 'bloody_diarrhea', 'dehydration'],
+  };
 
   void _recalc() {
     _results = runDiagnosis(
@@ -23,11 +68,41 @@ class _CheckerScreenState extends State<CheckerScreen> {
     );
   }
 
+  void _togglePreset(List<String> ids) {
+    setState(() {
+      final allIn = ids.every(_selected.contains);
+      if (allIn) {
+        _selected.removeAll(ids);
+      } else {
+        _selected.addAll(ids);
+      }
+      _recalc();
+    });
+  }
+
   void _clear() {
     setState(() {
       _selected.clear();
       _results = [];
+      _query = '';
     });
+  }
+
+  Widget _symptomTile(Symptom s) {
+    return CheckboxListTile(
+      dense: true,
+      controlAffinity: ListTileControlAffinity.leading,
+      title: Text(s.ar, style: const TextStyle(fontSize: 13.5)),
+      value: _selected.contains(s.id),
+      onChanged: (_) => setState(() {
+        if (_selected.contains(s.id)) {
+          _selected.remove(s.id);
+        } else {
+          _selected.add(s.id);
+        }
+        _recalc();
+      }),
+    );
   }
 
   @override
@@ -74,6 +149,62 @@ class _CheckerScreenState extends State<CheckerScreen> {
           ),
           const SizedBox(height: 8),
 
+          // تجمعات سريرية جاهزة — ضغطة واحدة
+          const SectionTitle(
+              text: 'تجمعات شائعة — ضغطة واحدة', icon: Icons.bolt),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: _presets.entries.map((p) {
+              final active = p.value.every(_selected.contains);
+              return FilterChip(
+                label: Text(p.key, style: const TextStyle(fontSize: 12)),
+                selected: active,
+                selectedColor: kBrandColor.withOpacity(0.2),
+                checkmarkColor: kBrandColor,
+                onSelected: (_) => _togglePreset(p.value),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 10),
+
+          // بحث فوري في الأعراض
+          TextField(
+            onChanged: (v) => setState(() => _query = v),
+            decoration: InputDecoration(
+              hintText: 'اكتب عرضاً... مثال: حمى، إسهال، عرج',
+              hintStyle: const TextStyle(fontSize: 13),
+              prefixIcon: const Icon(Icons.search),
+              isDense: true,
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // الأعراض المختارة كشرائح قابلة للحذف
+          if (_selected.isNotEmpty) ...[
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: _selected.map((id) {
+                final s = kSymptoms.firstWhere(
+                  (x) => x.id == id,
+                  orElse: () => Symptom(id: id, ar: id, group: ''),
+                );
+                return InputChip(
+                  label: Text(s.ar, style: const TextStyle(fontSize: 12)),
+                  deleteIconColor: kBrandColor,
+                  onDeleted: () => setState(() {
+                    _selected.remove(id);
+                    _recalc();
+                  }),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 8),
+          ],
+
           // النتائج أولاً
           if (_selected.isNotEmpty) ...[
             SectionTitle(
@@ -99,41 +230,45 @@ class _CheckerScreenState extends State<CheckerScreen> {
             const SizedBox(height: 8),
           ],
 
-          // قائمة الأعراض
-          SectionTitle(
-              text: '3) اختر الأعراض الظاهرة (${_selected.length} مُختارة)',
-              icon: Icons.checklist),
-          ...groups.entries.map((g) => Card(
-                child: ExpansionTile(
-                  shape: const Border(),
-                  title: Text(
-                    g.key,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 14),
+          // قائمة الأعراض (بحث أو تصفح بالمجموعات)
+          if (_query.trim().isEmpty) ...[
+            const SectionTitle(
+                text: '3) اختر الأعراض الظاهرة (أو استخدم البحث أعلاه)',
+                icon: Icons.checklist),
+            ...groups.entries.map((g) => Card(
+                  child: ExpansionTile(
+                    shape: const Border(),
+                    title: Text(
+                      g.key,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    subtitle: Text(
+                      '${g.value.where((s) => _selected.contains(s.id)).length} / ${g.value.length} مُختارة',
+                      style:
+                          const TextStyle(fontSize: 11, color: kBrandColor),
+                    ),
+                    children: g.value.map(_symptomTile).toList(),
                   ),
-                  subtitle: Text(
-                    '${g.value.where((s) => _selected.contains(s.id)).length} / ${g.value.length} مُختارة',
-                    style: const TextStyle(fontSize: 11, color: kBrandColor),
-                  ),
-                  children: g.value
-                      .map((s) => CheckboxListTile(
-                            dense: true,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            title: Text(s.ar,
-                                style: const TextStyle(fontSize: 13.5)),
-                            value: _selected.contains(s.id),
-                            onChanged: (_) => setState(() {
-                              if (_selected.contains(s.id)) {
-                                _selected.remove(s.id);
-                              } else {
-                                _selected.add(s.id);
-                              }
-                              _recalc();
-                            }),
-                          ))
-                      .toList(),
+                )),
+          ] else ...[
+            Builder(builder: (context) {
+              final hits = kSymptoms
+                  .where((s) => s.ar.contains(_query.trim()))
+                  .toList();
+              if (hits.isEmpty) {
+                return const EmptyHint(
+                  icon: Icons.search_off,
+                  text: 'لا يوجد عرض بهذا الاسم — جرّب كلمة أقصر مثل: حمى، سعال، عرج',
+                );
+              }
+              return Card(
+                child: Column(
+                  children: hits.map(_symptomTile).toList(),
                 ),
-              )),
+              );
+            }),
+          ],
           const DisclaimerBar(
             text: 'التشخيص إرشادي مبني على مطابقة الأعراض فقط — بعض الأمراض '
                 'تشترك في الأعراض نفسها ولا بد من الفحص السريري والمخبري '
