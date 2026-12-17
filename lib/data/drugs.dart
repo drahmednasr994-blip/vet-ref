@@ -1,0 +1,931 @@
+/// قاعدة بيانات الأدوية البيطرية — تتضمن الأدوية المسجلة والمتداولة في مصر
+library drugs_data;
+
+/// بيانات جرعة لأنواع حيوانات محددة
+class SpeciesDose {
+  final String text; // النص المعروض للجرعة
+  final double? mgPerKg; // مجم/كجم
+  final double? mlPerKg; // مل/كجم
+  final double? iuPerKg; // وحدة دولية/كجم
+  final double? perHead; // جرعة ثابتة بالرأس (لا تعتمد على الوزن)
+  final String route; // طريقة الإعطاء
+
+  const SpeciesDose({
+    required this.text,
+    required this.route,
+    this.mgPerKg,
+    this.mlPerKg,
+    this.iuPerKg,
+    this.perHead,
+  });
+}
+
+/// دواء بيطري
+class Drug {
+  final String ar;
+  final String en;
+  final String group; // المجموعة العلاجية
+  final String cat; // التصنيف
+  final String brand; // أسماء تجارية متداولة في مصر
+  final String withdrawal; // فترة السحب
+  final String notes; // ملاحظات مهمة
+  final double? conc; // التركيز (مجم/مل) لحساب الحجم
+  final Map<String, SpeciesDose> doses; // جرعات كل نوع
+
+  const Drug({
+    required this.ar,
+    required this.en,
+    required this.group,
+    required this.cat,
+    required this.brand,
+    required this.withdrawal,
+    required this.notes,
+    this.conc,
+    required this.doses,
+  });
+}
+
+/// الأنواع المستخدمة في التطبيق
+const Map<String, String> kSpecies = {
+  'cattle': 'البقر (عجول/تيوس/أبقار)',
+  'sheep': 'الأغنام والماعز',
+  'camel': 'الجمال',
+  'horse': 'الخيل',
+  'dog': 'الكلاب',
+  'cat': 'القطط',
+  'poultry': 'الدواجن',
+  'fish': 'الأسماك',
+  'pig': 'الخنازير',
+};
+
+const List<Drug> kDrugs = [
+  // ================= مضادات حيوية =================
+  Drug(
+    ar: 'أموكسيسيلين',
+    en: 'Amoxicillin',
+    group: 'مضادات حيوية',
+    cat: 'بيتا-لاكتام (واسع التأثير)',
+    brand: 'أموكسي-فيت، آموكسيبرو، Amoxil',
+    withdrawal: 'لحم: 7 أيام | حليب: 96 ساعة',
+    notes: 'من أكثر المضادات الحيوية أماناً واستخداماً. حقن طويل المفعول يُعطى مرة كل 24 ساعة.',
+    conc: 150,
+    doses: {
+      'cattle': SpeciesDose(text: '15-20 مجم/كجم مرة يومياً', mgPerKg: 15, route: 'عضلي/تحت الجلد'),
+      'sheep': SpeciesDose(text: '10-15 مجم/كجم مرة يومياً', mgPerKg: 10, route: 'عضلي/تحت الجلد'),
+      'dog': SpeciesDose(text: '10-20 مجم/كجم كل 12 ساعة', mgPerKg: 15, route: 'فموي'),
+      'cat': SpeciesDose(text: '10-20 مجم/كجم كل 12 ساعة', mgPerKg: 15, route: 'فموي'),
+      'poultry': SpeciesDose(text: '10-20 مجم/كجم يومياً 3-5 أيام', mgPerKg: 15, route: 'عضلي/ماء شرب'),
+    },
+  ),
+  Drug(
+    ar: 'أوكسي تتراسيكلين (لاكت طويل المفعول)',
+    en: 'Oxytetracycline LA',
+    group: 'مضادات حيوية',
+    cat: 'تيتراسيكلين',
+    brand: 'تيرا-لاكت، أوكسي-فيت، تيرامايسين LA',
+    withdrawal: 'لحم: 14-28 يوم (حسب التركيز) | حليب: 96 ساعة',
+    notes: 'ممتاز للالتهابات التنفسية والبطنية والบาดج. لا يُعطى مع الحليب أو الأجبان.',
+    conc: 200,
+    doses: {
+      'cattle': SpeciesDose(text: '10-20 مجم/كجم كل 48-72 ساعة', mgPerKg: 15, route: 'عضلي/تحت الجلد'),
+      'sheep': SpeciesDose(text: '10 مجم/كجم كل 24 ساعة', mgPerKg: 10, route: 'عضلي'),
+      'horse': SpeciesDose(text: '6.6 مجم/كجم كل 24 ساعة', mgPerKg: 6.6, route: 'عضلي'),
+      'dog': SpeciesDose(text: '12.5-25 مجم/كجم كل 12 ساعة', mgPerKg: 15, route: 'فموي'),
+      'poultry': SpeciesDose(text: '500 جم/طن علف أو 1 جم/لتر ماء 3-5 أيام', route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'إينروفلوكساسين',
+    en: 'Enrofloxacin',
+    group: 'مضادات حيوية',
+    cat: 'فلوروكينولون',
+    brand: 'بايتريل، إينرو-فيت، إنروكيل',
+    withdrawal: 'لحم: 14 يوم | حليب: ممنوع الاستخدام',
+    notes: 'قوي ضد بكتيريا سالبة الغرام. ممنوع في الحيوانات الصغيرة (<6 أشهر) والأبقار الحلوب نهائياً.',
+    conc: 50,
+    doses: {
+      'cattle': SpeciesDose(text: '2.5-5 مجم/كجم مرة يومياً 3-5 أيام', mgPerKg: 5, route: 'عضلي'),
+      'dog': SpeciesDose(text: '5-10 مجم/كجم مرة يومياً 7-14 يوم', mgPerKg: 5, route: 'فموي/عضلي'),
+      'cat': SpeciesDose(text: '5 مجم/كجم مرة يومياً 7-14 يوم', mgPerKg: 5, route: 'فموي'),
+      'sheep': SpeciesDose(text: '5 مجم/كجم مرة يومياً 3 أيام', mgPerKg: 5, route: 'عضلي'),
+      'poultry': SpeciesDose(text: '10 مجم/كجم يومياً 3 أيام', mgPerKg: 10, route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'سيفتايوفر',
+    en: 'Ceftiofur',
+    group: 'مضادات حيوية',
+    cat: 'سيفالوسبورين الجيل الثالث',
+    brand: 'إكسيتينل، سيفتيو-فيت',
+    withdrawal: 'لحم: 4 أيام | حليب: حسب البرنامج الرسمي',
+    notes: 'ممتاز للالتهابات التنفسية والبطنية في العجول. جرعات يومية مريحة.',
+    conc: 50,
+    doses: {
+      'cattle': SpeciesDose(text: '1-2 مجم/كجم مرة يومياً 3-5 أيام', mgPerKg: 1, route: 'عضلي/تحت الجلد'),
+      'dog': SpeciesDose(text: '1-2 مجم/كجم كل 12 ساعة', mgPerKg: 1, route: 'عضلي'),
+      'cat': SpeciesDose(text: '1-2 مجم/كجم كل 12 ساعة', mgPerKg: 1, route: 'عضلي'),
+      'poultry': SpeciesDose(text: '1-2 مجم/كجم يومياً 3 أيام', mgPerKg: 1, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'سيفكينوم',
+    en: 'Cefquinome',
+    group: 'مضادات حيوية',
+    cat: 'سيفالوسبورين الجيل الرابع',
+    brand: 'كوبيكتان، سيفكو-فيت',
+    withdrawal: 'لحم: يومان | حليب: ممنوع',
+    notes: 'مخصص للالتهابات التنفسية والماشية الحمامى في الأبقار. حقن واحد مكمل في بعض البروتوكولات.',
+    doses: {
+      'cattle': SpeciesDose(text: '1.5-2 مجم/كجم مرة يومياً 3 أيام', mgPerKg: 1.5, route: 'عضلي/تحت الجلد'),
+      'dog': SpeciesDose(text: '1-2 مجم/كجم مرة يومياً', mgPerKg: 1, route: 'عضلي'),
+      'cat': SpeciesDose(text: '1-2 مجم/كجم مرة يومياً', mgPerKg: 1, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'تيروسين',
+    en: 'Tylosin',
+    group: 'مضادات حيوية',
+    cat: 'مكرولايد',
+    brand: 'تيلانك، تيلو-فيت',
+    withdrawal: 'لحم: 21 يوم | حليب: 96 ساعة',
+    notes: 'ممتاز للالتهاب الرئوي المزمن والتهابات الجهاز الهضمي والتهابات الحمل.',
+    conc: 200,
+    doses: {
+      'cattle': SpeciesDose(text: '10-20 مجم/كجم يومياً 3-5 أيام', mgPerKg: 10, route: 'عضلي'),
+      'sheep': SpeciesDose(text: '10 مجم/كجم يومياً 3-5 أيام', mgPerKg: 10, route: 'عضلي'),
+      'camel': SpeciesDose(text: '10 مجم/كجم يومياً 3-5 أيام', mgPerKg: 10, route: 'عضلي'),
+      'poultry': SpeciesDose(text: '500 جم/طن علف أو 1 جم/لتر ماء 5 أيام', route: 'ماء الشرب'),
+      'horse': SpeciesDose(text: '10 مجم/كجم كل 12 ساعة', mgPerKg: 10, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'لينكومايسين + سبيكتينومايسين',
+    en: 'Lincomycin + Spectinomycin',
+    group: 'مضادات حيوية',
+    cat: 'مكرولايد + أمينوجلايكوسيد',
+    brand: 'لينكو-سبيكتين، لينكوسبيكت',
+    withdrawal: 'لحم: 6 أيام | حليب: ممنوع',
+    notes: 'ممتاز لالتهابات الجهاز التنفسي والهضمي في الدواجن.',
+    doses: {
+      'poultry': SpeciesDose(text: '1 جم/لتر ماء 5-7 أيام', route: 'ماء الشرب'),
+      'cattle': SpeciesDose(text: '10 مجم/كجم كل 12 ساعة', mgPerKg: 10, route: 'عضلي'),
+      'pig': SpeciesDose(text: '10 مجم/كجم يومياً', mgPerKg: 10, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'سولفاديازين + تريميثوبريم',
+    en: 'Sulfadiazine + Trimethoprim',
+    group: 'مضادات حيوية',
+    cat: 'سولفوناميد مركب',
+    brand: 'كو-تريم، بوتاسيوم سلفا، سولفا-فيت',
+    withdrawal: 'لحم: 6 أيام | حليب: 72 ساعة',
+    notes: 'واسع التأثير ورخيص ومتوفر. يجب شرب الماء بسخاء أثناء الاستخدام لتجنب حصوات البول.',
+    doses: {
+      'cattle': SpeciesDose(text: '25 مجم/كجم مركب كل 12 ساعة', mgPerKg: 15, route: 'فموي/عضلي'),
+      'sheep': SpeciesDose(text: '20-25 مجم/كجم كل 12 ساعة', mgPerKg: 15, route: 'فموي'),
+      'dog': SpeciesDose(text: '15-30 مجم/كجم مركب كل 12 ساعة', mgPerKg: 15, route: 'فموي'),
+      'cat': SpeciesDose(text: '15-25 مجم/كجم مركب كل 12 ساعة', mgPerKg: 15, route: 'فموي'),
+      'poultry': SpeciesDose(text: '20 مجم/كجم يومياً 5 أيام', route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'نيومايسين',
+    en: 'Neomycin',
+    group: 'مضادات حيوية',
+    cat: 'أمينوجلايكوسيد فموي',
+    brand: 'نيومايسين فموي، نيو-فيت',
+    withdrawal: 'لحم: 7 أيام | حليب: 72 ساعة',
+    notes: 'يعمل في الأمعاء — ممتاز لعلاج الإسهال البكتيري في العجول والدواجن.',
+    doses: {
+      'cattle': SpeciesDose(text: '10-15 مجم/كجم يومياً 3-5 أيام', mgPerKg: 10, route: 'فموي'),
+      'sheep': SpeciesDose(text: '10 مجم/كجم يومياً 3-5 أيام', mgPerKg: 10, route: 'فموي'),
+      'poultry': SpeciesDose(text: '1 جم/لتر ماء 3-5 أيام', route: 'ماء الشرب'),
+      'dog': SpeciesDose(text: '10 مجم/كجم يومياً 5 أيام', mgPerKg: 10, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'ميترونيدازول',
+    en: 'Metronidazole',
+    group: 'مضادات حيوية',
+    cat: 'نيتروميدازول',
+    brand: 'فلاجيل (Flagyl)',
+    withdrawal: 'ممنوع في الحيوانات المنتجة للطعام',
+    notes: 'ممتاز للبكتيريا اللاهوائية والجيارديا والتهاب الأمعاء المزمن في الكلاب والقطط.',
+    doses: {
+      'dog': SpeciesDose(text: '10-20 مجم/كجم كل 12 ساعة 5-7 أيام', mgPerKg: 15, route: 'فموي'),
+      'cat': SpeciesDose(text: '10-15 مجم/كجم كل 12 ساعة', mgPerKg: 10, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'دوسيكلين',
+    en: 'Doxycycline',
+    group: 'مضادات حيوية',
+    cat: 'تيتراسيكلين',
+    brand: 'دوسيكول، دوكسي-فيت',
+    withdrawal: 'لحم: 5 أيام | حليب: ممنوع',
+    notes: 'خط أول لإيرليشيا وكلميا والتهابات الجهاز التنفسي عند الكلاب. يُعطى مع طعام لمنع تقرح المريء.',
+    doses: {
+      'dog': SpeciesDose(text: '5-10 مجم/كجم يومياً 14-28 يوم', mgPerKg: 5, route: 'فموي'),
+      'cat': SpeciesDose(text: '5-10 مجم/كجم يومياً 14-28 يوم', mgPerKg: 5, route: 'فموي'),
+      'cattle': SpeciesDose(text: '10 مجم/كجم يومياً 5 أيام', mgPerKg: 10, route: 'فموي'),
+      'poultry': SpeciesDose(text: '500 جم/طن علف 3-5 أيام', route: 'علف'),
+    },
+  ),
+  Drug(
+    ar: 'تولاترومايسين',
+    en: 'Tulathromycin',
+    group: 'مضادات حيوية',
+    cat: 'مكرولايد طويل المفعول',
+    brand: 'دراكسين، تولو-فيت',
+    withdrawal: 'لحم: 7 أيام | حليب: ممنوع',
+    notes: 'حقن واحد للالتهاب التنفسي المصاحب للماشية (BRD) والتهاب رئوي معوي بالغنم.',
+    conc: 100,
+    doses: {
+      'cattle': SpeciesDose(text: '2.5 مجم/كجم مرة واحدة (50 مجم لكل 20 كجم)', mgPerKg: 2.5, route: 'عضلي/تحت الجلد'),
+      'sheep': SpeciesDose(text: '5 مجم/كجم مرة واحدة', mgPerKg: 5, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'كلورامفينيكول فموي',
+    en: 'Chloramphenicol (oral)',
+    group: 'مضادات حيوية',
+    cat: 'أميدوفينيكول',
+    brand: 'كلورامفينيكول',
+    withdrawal: 'ممنوع كلياً في الحيوانات المنتجة للطعام',
+    notes: 'يُستخدم فقط في الحيوانات غير المنتجة (كلاب/قطط) بحذر — خطورة فقر دم تكساني.',
+    doses: {
+      'dog': SpeciesDose(text: '40-50 مجم/كجم كل 8 ساعات', mgPerKg: 40, route: 'فموي'),
+      'cat': SpeciesDose(text: '40-50 مجم/كجم كل 8 ساعات', mgPerKg: 40, route: 'فموي'),
+    },
+  ),
+
+  // ================= مضادات طفيليات =================
+  Drug(
+    ar: 'إيفرمكتين',
+    en: 'Ivermectin',
+    group: 'مضادات طفيليات',
+    cat: 'ماكرولايد مضاد للديدان والقراد',
+    brand: 'إيفوميك، إيفيرمكتين، إيفو-فيت',
+    withdrawal: 'لحم: 21 يوم | حليب: 48 ساعة',
+    notes: 'ضد الديدان والجرب وذباب الحيوان. سام للكلاب من السلالات الحساسة (كوللي/شيتلاند/أسترالي) — استخدم بحذر شديد.',
+    conc: 10,
+    doses: {
+      'cattle': SpeciesDose(text: '0.2 مجم/كجم مرة واحدة', mgPerKg: 0.2, route: 'تحت الجلد'),
+      'sheep': SpeciesDose(text: '0.2 مجم/كجم مرة واحدة', mgPerKg: 0.2, route: 'تحت الجلد/فموي'),
+      'camel': SpeciesDose(text: '0.2 مجم/كجم مرة واحدة', mgPerKg: 0.2, route: 'عضلي/تحت الجلد'),
+      'horse': SpeciesDose(text: '0.2 مجم/كجم مرة واحدة', mgPerKg: 0.2, route: 'فموي'),
+      'dog': SpeciesDose(text: '0.2-0.4 مجم/كجم مرة أسبوعياً (بحذر شديد)', mgPerKg: 0.2, route: 'فموي/عضلي'),
+      'pig': SpeciesDose(text: '0.3 مجم/كجم مرة واحدة', mgPerKg: 0.3, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'دورامتكتين',
+    en: 'Doramectin',
+    group: 'مضادات طفيليات',
+    cat: 'ماكرولايد مضاد للديدان والقراد',
+    brand: 'ديكتوماكس، دورامكتين',
+    withdrawal: 'لحم: 35 يوم | حليب: ممنوع',
+    notes: 'فعالية ممتازة ضد الديدان الداخلية والجرب وذباب الحيوان (Hypoderma).',
+    conc: 10,
+    doses: {
+      'cattle': SpeciesDose(text: '0.2 مجم/كجم مرة واحدة', mgPerKg: 0.2, route: 'تحت الجلد'),
+      'sheep': SpeciesDose(text: '0.2 مجم/كجم مرة واحدة', mgPerKg: 0.2, route: 'تحت الجلد'),
+      'pig': SpeciesDose(text: '0.3 مجم/كجم مرة واحدة', mgPerKg: 0.3, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'إبرينومكتين (صباغ سطحي)',
+    en: 'Eprinomectin Pour-on',
+    group: 'مضادات طفيليات',
+    cat: 'ماكرولايد سطحي',
+    brand: 'إبرينكس (صباغ)',
+    withdrawal: 'لحم: 0 يوم | حليب: 0 يوم',
+    notes: 'صباغ سطحي على الظهر — بدون فترة سحب، مريح للإدارة اليومية للقطط والحمل.',
+    doses: {
+      'cattle': SpeciesDose(text: '0.5 مجم/كجم من وزن الجسم (1 مل لكل 2 كجم) على الظهر', mgPerKg: 0.5, route: 'صباغ سطحي'),
+    },
+  ),
+  Drug(
+    ar: 'نيتروكسينيل',
+    en: 'Nitroxynil',
+    group: 'مضادات طفيليات',
+    cat: 'مضاد للديدان الكبدية',
+    brand: 'نيتروكسينيل، نيترو-فاس',
+    withdrawal: 'لحم: 40 يوم | حليب: ممنوع',
+    notes: 'مضاد ممتاز للديدان الكبدية الناضجة — لا يقتل المراحل غير الناضجة.',
+    conc: 40,
+    doses: {
+      'cattle': SpeciesDose(text: '4-6 مجم/كجم مرة واحدة', mgPerKg: 4, route: 'تحت الجلد'),
+      'sheep': SpeciesDose(text: '4 مجم/كجم مرة واحدة', mgPerKg: 4, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'كلوسانتيل',
+    en: 'Closantel',
+    group: 'مضادات طفيليات',
+    cat: 'مضاد للديدان النحيفة والكبدية',
+    brand: 'كلوسانتيل',
+    withdrawal: 'لحم: 28 يوم | حليب: ممنوع',
+    notes: 'فعال ضد الديدان النحيفة ومحطات الفصالة المبكرة. سام بجرعات زائدة — التزم بالوزن.',
+    doses: {
+      'cattle': SpeciesDose(text: '7.5-10 مجم/كجم مرة واحدة', mgPerKg: 7.5, route: 'فموي'),
+      'sheep': SpeciesDose(text: '7.5 مجم/كجم مرة واحدة', mgPerKg: 7.5, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'ألبيندازول',
+    en: 'Albendazole',
+    group: 'مضادات طفيليات',
+    cat: 'بنزيميدازول',
+    brand: 'ألبيندازول، ألبان-فاس',
+    withdrawal: 'لحم: 7 أيام | حليب: 60 ساعة',
+    notes: 'واسع الطيف ضد الديدان الشريطية والنحيفة (الأمعاء والكبد). مسبب لشذوذ الحمل — تجنب في أول45 يوماً.',
+    doses: {
+      'cattle': SpeciesDose(text: '7.5-10 مجم/كجم مرة واحدة', mgPerKg: 7.5, route: 'فموي'),
+      'sheep': SpeciesDose(text: '5-7 مجم/كجم مرة واحدة', mgPerKg: 5, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'فنبندازول',
+    en: 'Fenbendazole',
+    group: 'مضادات طفيليات',
+    cat: 'بنزيميدازول',
+    brand: 'فنبندازول، بنزيمول',
+    withdrawal: 'لحم: 8 أيام | حليب: 72 ساعة',
+    notes: 'آمن نسبياً حتى في الحمل — مناسب لمعايرة القطيع والكلاب والقطط.',
+    doses: {
+      'cattle': SpeciesDose(text: '5-10 مجم/كجم يومياً يومين', mgPerKg: 5, route: 'فموي'),
+      'sheep': SpeciesDose(text: '5-7 مجم/كجم مرة واحدة', mgPerKg: 5, route: 'فموي'),
+      'dog': SpeciesDose(text: '25-50 مجم/كجم يومياً 3 أيام (دودة خطية)', mgPerKg: 25, route: 'فموي'),
+      'cat': SpeciesDose(text: '25 مجم/كجم يومياً 3 أيام', mgPerKg: 25, route: 'فموي'),
+      'poultry': SpeciesDose(text: '20 مجم/كجم يومياً يومين', mgPerKg: 20, route: 'علف'),
+    },
+  ),
+  Drug(
+    ar: 'تريكابيندازول',
+    en: 'Triclabendazole',
+    group: 'مضادات طفيليات',
+    cat: 'مضاد الديدان الكبدية (كل الأعمار)',
+    brand: 'تريكابيندازول (فاسينكس)',
+    withdrawal: 'لحم: 7 أيام | حليب: ممنوع',
+    notes: 'الوحيد الفعال ضد مراحل الفصالة غير الناضجة — الاختيار الأول للعلاج والوقاية.',
+    doses: {
+      'cattle': SpeciesDose(text: '10-15 مجم/كجم مرة واحدة', mgPerKg: 10, route: 'فموي'),
+      'sheep': SpeciesDose(text: '10 مجم/كجم مرة واحدة', mgPerKg: 10, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'برازيكوانتل',
+    en: 'Praziquantel',
+    group: 'مضادات طفيليات',
+    cat: 'مضاد الديدان الشريطية',
+    brand: 'برازيكوانتل (درونسيت)',
+    withdrawal: 'غير موصى به في المنتجة للطعام',
+    notes: 'خط أول لعلاج الشريط (التنين) في الكلاب والقطط — يُعطى كل شهر وقائياً.',
+    doses: {
+      'dog': SpeciesDose(text: '5-10 مجم/كجم مرة واحدة', mgPerKg: 5, route: 'فموي'),
+      'cat': SpeciesDose(text: '5 مجم/كجم مرة واحدة', mgPerKg: 5, route: 'فموي'),
+      'cattle': SpeciesDose(text: '10-15 مجم/كجم مرة واحدة', mgPerKg: 10, route: 'فموي'),
+      'sheep': SpeciesDose(text: '10 مجم/كجم مرة واحدة', mgPerKg: 10, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'سيلامكتين',
+    en: 'Selamectin',
+    group: 'مضادات طفيليات',
+    cat: 'ماكرولايد سطحي (قطط/كلاب)',
+    brand: 'ريفوليوشن (Revolution)',
+    withdrawal: 'غير موصى به في المنتجة للطعام',
+    notes: 'رذاذ على الجلد بين الكتفين — يغطي الجرب، براغيث، دودة القلب، وقحف الحيوان في القطط.',
+    doses: {
+      'dog': SpeciesDose(text: '6 مجم/كجم مرة شهرياً على الجلد', mgPerKg: 6, route: 'جليدي'),
+      'cat': SpeciesDose(text: '6 مجم/كجم مرة شهرياً على الجلد', mgPerKg: 6, route: 'جليدي'),
+    },
+  ),
+  Drug(
+    ar: 'ميبندات مالات',
+    en: 'Milbemycin Oxime',
+    group: 'مضادات طفيليات',
+    cat: 'ماكرولايد (وقاية القلب والدود)',
+    brand: 'ميروبيان/نوبكتين',
+    withdrawal: 'غير موصى به في المنتجة للطعام',
+    notes: 'وقاية شهرية من دودة القلب + دودة الخطيب + الديدان المخططة في الكلاب.',
+    doses: {
+      'dog': SpeciesDose(text: '0.5 مجم/كجم مرة شهرياً (وقاية دودة القلب)', mgPerKg: 0.5, route: 'فموي'),
+    },
+  ),
+
+  // ================= خواض ومسكنات ومضادات التهاب =================
+  Drug(
+    ar: 'فلونيكسين ميجلومين',
+    en: 'Flunixin Meglumine',
+    group: 'خواض ومسكنات',
+    cat: 'مسكن غير ستيرويدي (NSAID)',
+    brand: 'فلا-بان، فلوتاد، فلوناكسين',
+    withdrawal: 'لحم: 4 أيام | حليب: 36 ساعة',
+    notes: 'المسكن الأول للحمى والالتهاب والألم الحجاجي عند الأبقار. مراقبة وظائف الكلى في الجرعات الطويلة.',
+    conc: 50,
+    doses: {
+      'cattle': SpeciesDose(text: '1.1-2.2 مجم/كجم كل 24 ساعة', mgPerKg: 1.1, route: 'وريدي'),
+      'horse': SpeciesDose(text: '1.1 مجم/كجم كل 8-24 ساعة', mgPerKg: 1.1, route: 'وريدي'),
+      'dog': SpeciesDose(text: '0.5-1 مجم/كجم كل 12-24 ساعة', mgPerKg: 0.5, route: 'وريدي/عضلي'),
+      'cat': SpeciesDose(text: '0.5 مجم/كجم كل 24 ساعة (بحذر)', mgPerKg: 0.5, route: 'عضلي'),
+      'sheep': SpeciesDose(text: '2.2 مجم/كجم مرة واحدة', mgPerKg: 2.2, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'ميلوكسيكام',
+    en: 'Meloxicam',
+    group: 'خواض ومسكنات',
+    cat: 'مسكن غير ستيرويدي (NSAID)',
+    brand: 'ميلوكسي-بيت، ميلوكسيكام',
+    withdrawal: 'لحم: غير موصى به في المنتجة | حليب: ممنوع',
+    notes: 'مسكن ممتاز بعد العمليات وآلام المفاصل في الكلاب والقطط — لفترة قصيرة.',
+    doses: {
+      'dog': SpeciesDose(text: '0.1 مجم/كجم يومياً 7 أيام', mgPerKg: 0.1, route: 'فموي/عضلي'),
+      'cat': SpeciesDose(text: '0.05-0.1 مجم/كجم مرة واحدة بعدها كل 24 ساعة', mgPerKg: 0.05, route: 'فموي'),
+      'cattle': SpeciesDose(text: '0.5 مجم/كجم مرة واحدة', mgPerKg: 0.5, route: 'وريدي/عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'باراسيتامول + كافيين (مسكّن مركب)',
+    en: 'Paracetamol (non-food species)',
+    group: 'خواض ومسكنات',
+    cat: 'مسكن خافض للحرارة',
+    brand: 'باراسيتامول',
+    withdrawal: 'ممنوع في المنتجة للطعام (سمية الكبد)',
+    notes: 'للكلاب والقطط فقط بجرعات دقيقة وبإشراف طبيب — لا يُعطى للقطط الصغيرة أو المتعطشة.',
+    doses: {
+      'dog': SpeciesDose(text: '10-15 مجم/كجم كل 8 ساعات (بإشراف طبي)', mgPerKg: 10, route: 'فموي'),
+      'cat': SpeciesDose(text: '10 مجم/كجم كل 8 ساعات (بحذر شديد)', mgPerKg: 10, route: 'فموي'),
+    },
+  ),
+
+  // ================= هرمونات ومحاليل ودعم =================
+  Drug(
+    ar: 'أوكسيتوسين',
+    en: 'Oxytocin',
+    group: 'هرمونات ومحاليل',
+    cat: 'هرمون',
+    brand: 'أوسيتوسين، أوكسي-بيتا، بيتا-أوكسي',
+    withdrawal: 'لحم: صفر | حليب: صفر (هرمون طبيعي)',
+    notes: 'التركيز المتداول 10 وحدة/مل. لا يُعطى قبل خروج العجول كاملاً (خطر تمزق الرحم).',
+    doses: {
+      'cattle': SpeciesDose(text: '20-40 وحدة عضلية بعد الولادة (تحفيز النفاس/رقد المشيمة)', iuPerKg: 0.4, route: 'عضلي'),
+      'sheep': SpeciesDose(text: '5-10 وحدات بعد الولادة', iuPerKg: 0.2, route: 'عضلي'),
+      'dog': SpeciesDose(text: '0.5-1 وحدة لكل 5 كجم عند صعوبة الولادة', iuPerKg: 0.1, route: 'عضلي'),
+      'cat': SpeciesDose(text: '0.2-0.5 وحدة', iuPerKg: 0.1, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'كالسيوم بوروجلوكونات 20%',
+    en: 'Calcium Borogluconate 20%',
+    group: 'هرمونات ومحاليل',
+    cat: 'مكمل معدني',
+    brand: 'كالسيوم بورو، كالسي-فورت',
+    withdrawal: 'لا فترة سحب',
+    notes: 'علاج حمى اللبن. وريدي بطيء 10-15 دقيقة — التسرع يوقف القلب. ساخن قليلاً قبل الإعطاء.',
+    doses: {
+      'cattle': SpeciesDose(text: '400-500 مل وريدي بطيء (10-15 دقيقة)', perHead: 500, route: 'وريدي'),
+      'sheep': SpeciesDose(text: '100-200 مل وريدي بطيء', perHead: 150, route: 'وريدي'),
+      'camel': SpeciesDose(text: '300-500 مل وريدي بطيء', perHead: 400, route: 'وريدي'),
+      'dog': SpeciesDose(text: '10-50 مل حسب الحجم وريدي بطيء', perHead: 20, route: 'وريدي'),
+      'cat': SpeciesDose(text: '2-10 مل وريدي بطيء', perHead: 5, route: 'وريدي'),
+    },
+  ),
+  Drug(
+    ar: 'دكستروز 50%',
+    en: 'Dextrose 50%',
+    group: 'هرمونات ومحاليل',
+    cat: 'محاليل وريدية',
+    brand: 'دكستروز 50%',
+    withdrawal: 'لا فترة سحب',
+    notes: 'لعلاج نقص السكر والكيتوز. يُخفف بمحاليل ملحي أو يُعطى مركباً (D10/W) لتجنب تجرح الأوردة.',
+    doses: {
+      'cattle': SpeciesDose(text: '200-400 مل وريدي عند نقص السكر/الكيتوز', perHead: 300, route: 'وريدي'),
+      'dog': SpeciesDose(text: '0.5-1 مل/كجم من 50% مخفف 1:1', mlPerKg: 0.5, route: 'وريدي بطيء'),
+      'cat': SpeciesDose(text: '0.5 مل/كجم مخفف', mlPerKg: 0.5, route: 'وريدي بطيء'),
+      'horse': SpeciesDose(text: '500-1000 مل وريدي', perHead: 750, route: 'وريدي'),
+    },
+  ),
+  Drug(
+    ar: 'محلول رينجر لاكتات / ملحي 0.9%',
+    en: 'Ringer Lactate / Saline 0.9%',
+    group: 'هرمونات ومحاليل',
+    cat: 'محاليل وريدية',
+    brand: 'رينجر، محلول ملحي',
+    withdrawal: 'لا فترة سحب',
+    notes: 'علاج الجفاف والصدمة والإسهال. الجرعات الأولية: بقر 20-40 لتر، كلب 25-50 مل/كجم في 2-4 ساعات.',
+    doses: {
+      'cattle': SpeciesDose(text: '20-40 لتر في الوريد على مدى 2-6 ساعات', perHead: 30000, route: 'وريدي'),
+      'sheep': SpeciesDose(text: '2-5 لتر وريدي', perHead: 3000, route: 'وريدي'),
+      'dog': SpeciesDose(text: '25-50 مل/كجم في الوريد على 2-4 ساعات', mlPerKg: 30, route: 'وريدي'),
+      'cat': SpeciesDose(text: '25-40 مل/كجم وريدي', mlPerKg: 25, route: 'وريدي'),
+      'horse': SpeciesDose(text: '5-10 لتر وريدي', perHead: 8000, route: 'وريدي'),
+      'camel': SpeciesDose(text: '5-15 لتر وريدي', perHead: 8000, route: 'وريدي'),
+      'poultry': SpeciesDose(text: '10-20 مل فموي دفعة واحدة', perHead: 15, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'أورو-لاكت / إلكتروليت معالج الجفاف',
+    en: 'Oral Rehydration Solution',
+    group: 'هرمونات ومحاليل',
+    cat: 'علاج فموي للجفاف',
+    brand: 'أورو-لاكت، إلكتروليت بيطري',
+    withdrawal: 'لا فترة سحب',
+    notes: 'خط أول لعلاج إسهال العجول والأطفال. ملعقة كبيرة لكل رضيع كل 4-6 ساعات — متابعة وزن يومية.',
+    doses: {
+      'cattle': SpeciesDose(text: '2-4 لتر فموياً كل 4-6 ساعات حتى زوال الجفاف', perHead: 3000, route: 'فموي'),
+      'sheep': SpeciesDose(text: '200-400 مل فموياً كل 4-6 ساعات', perHead: 300, route: 'فموي'),
+      'dog': SpeciesDose(text: '50 مل/كجم فموياً على 4 ساعات', mlPerKg: 15, route: 'فموي'),
+      'cat': SpeciesDose(text: '40-60 مل/كجم فموياً على 24 ساعة', mlPerKg: 10, route: 'فموي'),
+      'poultry': SpeciesDose(text: 'شرب حر في الماء المضاد للجفاف 3 أيام', route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'فيتامين أ-د-هـ (ADE)',
+    en: 'Vitamin A-D-E Injection',
+    group: 'هرمونات ومحاليل',
+    cat: 'فيتامينات ذائبة في الدهون',
+    brand: 'أديهـ، فيتا-أديهـ',
+    withdrawal: 'لا فترة سحب',
+    notes: 'للعجول والماعز الضعيف والأبقار ما قبل الولادة (الحمل المتأخر).',
+    doses: {
+      'cattle': SpeciesDose(text: '3-5 مل عضلية كل 3-7 أيام', perHead: 4, route: 'عضلي'),
+      'sheep': SpeciesDose(text: '1-2 مل عضلية', perHead: 1.5, route: 'عضلي'),
+      'camel': SpeciesDose(text: '3-5 مل عضلية', perHead: 4, route: 'عضلي'),
+      'dog': SpeciesDose(text: '0.5-1 مل حسب الحجم', perHead: 0.5, route: 'عضلي'),
+      'cat': SpeciesDose(text: '0.2-0.5 مل', perHead: 0.3, route: 'عضلي'),
+      'poultry': SpeciesDose(text: '1 مل/لتر ماء 3 أيام', route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'سيلينيوم + فيتامين E',
+    en: 'Selenium + Vitamin E',
+    group: 'هرمونات ومحاليل',
+    cat: 'مضادات أكسدة ومكملات',
+    brand: 'سيل-إي، سيلينيوم',
+    withdrawal: 'لا فترة سحب',
+    notes: 'لعلاج ووقاية نقص السيلينيوم (تيبس العجول المبيض/ما بعد الولادة). المناطق المصرية متعددة النقص.',
+    doses: {
+      'cattle': SpeciesDose(text: '2.5-5 مل عضلية كل أسبوع مرتين', perHead: 4, route: 'عضلي'),
+      'sheep': SpeciesDose(text: '1 مل عضلية أسبوعياً', perHead: 1, route: 'عضلي'),
+      'horse': SpeciesDose(text: '1-2 مل عضلية', perHead: 1.5, route: 'عضلي'),
+      'dog': SpeciesDose(text: '0.5-1 مل يومياً 5 أيام', perHead: 0.5, route: 'عضلي'),
+      'poultry': SpeciesDose(text: '1 مل/لتر ماء 3 أيام', route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'فيتامين ب كومبلكس',
+    en: 'Vitamin B Complex',
+    group: 'هرمونات ومحاليل',
+    cat: 'فيتامينات ذائبة في الماء',
+    brand: 'بي كومبلكس، فيتامين ب',
+    withdrawal: 'لا فترة سحب',
+    notes: 'داعم لاستعادة الشهية والنشاط بعد المرض أو التسمم أو نقص المغنيسيوم.',
+    doses: {
+      'cattle': SpeciesDose(text: '5-10 مل عضلية يومياً 3 أيام', perHead: 8, route: 'عضلي'),
+      'sheep': SpeciesDose(text: '2-5 مل عضلية', perHead: 3, route: 'عضلي'),
+      'dog': SpeciesDose(text: '1-2 مل عضلية/فموي', perHead: 1.5, route: 'عضلي/فموي'),
+      'cat': SpeciesDose(text: '0.5-1 مل', perHead: 0.7, route: 'عضلي/فموي'),
+      'poultry': SpeciesDose(text: '1 مل/لتر ماء 3 أيام', route: 'ماء الشرب'),
+    },
+  ),
+  Drug(
+    ar: 'ديكساميثازون',
+    en: 'Dexamethasone',
+    group: 'هرمونات ومحاليل',
+    cat: 'كورتيكوستيرويد',
+    brand: 'ديكساميثازون، ديكسا-فيت',
+    withdrawal: 'لحم: 3 أيام | حليب: ممنوع (حساسية المضادات الحيوية للحليب)',
+    notes: 'مضاد تورم وصدمة وحساسية. ممنوع في الحمل (إجهاض) والحمى الفيروسية غير المعقدة. لا يُوقف فجأة.',
+    conc: 2,
+    doses: {
+      'cattle': SpeciesDose(text: '5-20 مجم مرة/يوم للصدمة والحساسية', mgPerKg: 0.05, route: 'وريدي/عضلي'),
+      'sheep': SpeciesDose(text: '2-6 مجم يومياً', mgPerKg: 0.05, route: 'عضلي'),
+      'dog': SpeciesDose(text: '0.1-0.5 مجم/كجم يومياً (تخفيف تدريجي)', mgPerKg: 0.1, route: 'عضلي/فموي'),
+      'cat': SpeciesDose(text: '0.1-0.5 مجم/كجم يومياً', mgPerKg: 0.1, route: 'عضلي/فموي'),
+      'horse': SpeciesDose(text: '0.05-0.1 مجم/كجم', mgPerKg: 0.05, route: 'وريدي'),
+      'poultry': SpeciesDose(text: '1-2 مجم/كجم عضلية', mgPerKg: 1, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'بريدنيزولون',
+    en: 'Prednisolone',
+    group: 'هرمونات ومحاليل',
+    cat: 'كورتيكوستيرويد',
+    brand: 'بريدنيزولون، بريد-فورت',
+    withdrawal: 'ممنوع في المنتجة للطعام',
+    notes: 'للاستجابات المناعية والالتهابات المزمنة والحساسية في الكلاب والقطط.',
+    doses: {
+      'dog': SpeciesDose(text: '0.5-2 مجم/كجم يومياً مع تخفيض تدريجي', mgPerKg: 1, route: 'فموي'),
+      'cat': SpeciesDose(text: '0.5-2 مجم/كجم يومياً', mgPerKg: 1, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'أتروبين',
+    en: 'Atropine Sulfate',
+    group: 'طوارئ ومسكّنات',
+    cat: 'قشنولارك',
+    brand: 'أتروبين',
+    withdrawal: 'لحم: يومان | حليب: ممنوع',
+    notes: 'لعلاج توقف الإفرازات ومشاكل نظم القلب في الطوارئ. جرعات الكلاب والقطط حساسة جداً.',
+    conc: 0.6,
+    doses: {
+      'cattle': SpeciesDose(text: '10-20 مجم عضلية/وريدية (مغص/تخثر)', mgPerKg: 0.02, route: 'عضلي/وريدي'),
+      'dog': SpeciesDose(text: '0.02-0.05 مجم/كجم عضلية/تحت الجلد', mgPerKg: 0.02, route: 'عضلي/تحت الجلد'),
+      'cat': SpeciesDose(text: '0.02-0.04 مجم/كجم', mgPerKg: 0.02, route: 'عضلي'),
+      'horse': SpeciesDose(text: '0.02-0.04 مجم/كجم عضلية', mgPerKg: 0.02, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'أدرينالين (إبينفرين)',
+    en: 'Epinephrine',
+    group: 'طوارئ ومسكّنات',
+    cat: 'مساعد نفسي',
+    brand: 'أدرينالين 1:1000',
+    withdrawal: 'غير موصى به في المنتجة',
+    notes: 'للصدمة التحسسية وتسارع ضربات القلب المفاجئ — استخدام طوارئ تحت إشراف.',
+    doses: {
+      'dog': SpeciesDose(text: '0.01-0.05 مجم/كجم عضلي/عضلة القلب', mgPerKg: 0.01, route: 'عضلي'),
+      'cat': SpeciesDose(text: '0.01-0.02 مجم/كجم', mgPerKg: 0.01, route: 'عضلي'),
+      'cattle': SpeciesDose(text: '1-4 مجم عضلية (بعد الولادة)', perHead: 2, route: 'عضلي'),
+      'horse': SpeciesDose(text: '2-4 مجم وريدي بطيء', perHead: 3, route: 'وريدي'),
+      'poultry': SpeciesDose(text: '0.1-0.2 مل عضلية', perHead: 0.15, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'ميتوكلوبراميد',
+    en: 'Metoclopramide',
+    group: 'معوي ودعم',
+    cat: 'مانع قيء ومحسن حركة',
+    brand: 'بيربين، ميتوكلوبراميد',
+    withdrawal: 'ممنوع في المنتجة',
+    notes: 'لعلاج التقيؤ وخمول الأمعاء — يستخدم في الكلاب والقطط والأبقار.',
+    doses: {
+      'dog': SpeciesDose(text: '0.1-0.5 مجم/كجم كل 8-12 ساعة', mgPerKg: 0.2, route: 'عضلي/فموي'),
+      'cat': SpeciesDose(text: '0.1-0.2 مجم/كجم كل 8-12 ساعة', mgPerKg: 0.1, route: 'عضلي/فموي'),
+      'cattle': SpeciesDose(text: '0.1-0.2 مجم/كجم مرة/يوم', mgPerKg: 0.1, route: 'عضلي/تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'أوميبرازول',
+    en: 'Omeprazole',
+    group: 'معوي ودعم',
+    cat: 'مثبط مضخة البروتون',
+    brand: 'أوميز-بيت، أوميبرازول',
+    withdrawal: 'ممنوع في المنتجة',
+    notes: 'لعلاج التهاب المريء وقرحة المعدة والنزيف المعوي عند الكلاب والقطط.',
+    doses: {
+      'dog': SpeciesDose(text: '0.5-1 مجم/كجم مرة يومياً صباحاً على الريق', mgPerKg: 0.7, route: 'فموي'),
+      'cat': SpeciesDose(text: '0.5-1 مجم/كجم مرة يومياً', mgPerKg: 0.7, route: 'فموي'),
+      'cattle': SpeciesDose(text: '0.5-1 مجم/كجم يومياً (قرحة كيس المعده)', mgPerKg: 0.5, route: 'فموي'),
+    },
+  ),
+  Drug(
+    ar: 'سمكة صناعية (سيليكون/سمية مضادة للرغوة)',
+    en: 'Antifoam (Poloxalene/Simethicone)',
+    group: 'معوي ودعم',
+    cat: 'مضاد رغوة',
+    brand: 'بولوكسالين، سيليكون طبي',
+    withdrawal: 'لا فترة سحب',
+    notes: 'لعلاج الانتفاخ الغازي — يعطى فوراً بالتثقيب عند الشدة.',
+    doses: {
+      'cattle': SpeciesDose(text: '50-100 مل عن طريق الفم فوراً', perHead: 80, route: 'فموي'),
+      'sheep': SpeciesDose(text: '10-30 مل فموياً', perHead: 20, route: 'فموي'),
+      'dog': SpeciesDose(text: '2-10 مل حسب الحجم كل 8 ساعات', perHead: 5, route: 'فموي'),
+      'cat': SpeciesDose(text: '1-3 مل كل 8 ساعات', perHead: 2, route: 'فموي'),
+    },
+  ),
+
+  // ================= تعقيم وموضعي =================
+  Drug(
+    ar: 'يودين 7% (تينتشر)',
+    en: 'Tincture of Iodine 7%',
+    group: 'تعقيم وموضعي',
+    cat: 'مطهر موضعي',
+    brand: 'يودين 7%',
+    withdrawal: 'لا فترة سحب (موضعي)',
+    notes: 'غمس سرّة العجول بعد الولادة (مع كحول) لمنع دخول الجرثومة. مثبط للنشاط الدرقي — لا يُستخدم داخل الضرع إلا مخففاً.',
+    doses: {
+      'cattle': SpeciesDose(text: 'غمس السرّة كاملاً بعد الولادة مباشرة', route: 'موضعي'),
+      'sheep': SpeciesDose(text: 'غمس السرّة بعد الولادة', route: 'موضعي'),
+      'dog': SpeciesDose(text: 'تنظيف الجروح السطحية موضعاً', route: 'موضعي'),
+    },
+  ),
+  Drug(
+    ar: 'لاغول (يودين مائي 10%)',
+    en: "Lugol's Iodine",
+    group: 'تعقيم وموضعي',
+    cat: 'مطهر موضعي',
+    brand: 'لاغول',
+    withdrawal: 'لا فترة سحب (موضعي)',
+    notes: 'غسل قرحات الفم (قلاع/جدري) ومحلول مخفف 1:20 لغسل الضرع المصاب. يُشطف بعد استخدامه في الفم.',
+    doses: {
+      'cattle': SpeciesDose(text: 'تفريغ وغسل الضرع 2-3 مرات يومياً مخففاً 1:20', route: 'موضعي'),
+      'sheep': SpeciesDose(text: 'غسل القرحات الفموية موضعاً', route: 'موضعي'),
+      'dog': SpeciesDose(text: 'غسل الفم مخففاً 1:4 مرتين يومياً', route: 'موضعي'),
+      'cat': SpeciesDose(text: 'غسل الفم مخففاً مرتين يومياً', route: 'موضعي'),
+    },
+  ),
+  Drug(
+    ar: 'كلورهيكسيدين 0.05-0.1%',
+    en: 'Chlorhexidine',
+    group: 'تعقيم وموضعي',
+    cat: 'مطهر موضعي',
+    brand: 'كلورهيكسيدين، هيبيكلور',
+    withdrawal: 'لا فترة سحب (موضعي)',
+    notes: 'مطهر جروح وجلد ممتاز وآمن للقطط (أكثر أماناً من اليود). يُستخدم قبل الحقن والتحاليل.',
+    doses: {
+      'dog': SpeciesDose(text: 'غسل الجروح والجلد 2-3 مرات يومياً', route: 'موضعي'),
+      'cat': SpeciesDose(text: 'غسل الجروح والجلد مرتين يومياً', route: 'موضعي'),
+      'cattle': SpeciesDose(text: 'تعقيم الضرع والجلد قبل الحقن', route: 'موضعي'),
+      'horse': SpeciesDose(text: 'غسل الجروح والأنسجة قبل الخياطة', route: 'موضعي'),
+    },
+  ),
+  Drug(
+    ar: 'فورمالين 3-5%',
+    en: 'Formalin 3-5%',
+    group: 'تعقيم وموضعي',
+    cat: 'مطهر بيئة وحوافر',
+    brand: 'فورمالين (فورمالدهيد)',
+    withdrawal: 'لا فترة سحب (بيئي/موضعي)',
+    notes: 'حمامات الحوافر وتطهير البيئة. سام للاستنشاق — يُستخدم في مكان جيد التهوية بعيداً عن الأعلاف والمياه.',
+    doses: {
+      'cattle': SpeciesDose(text: 'حمام حوافر 3-5% لمدة 20 ثانية', route: 'موضعي (حمام)'),
+      'sheep': SpeciesDose(text: 'حمام حوافر 3% مرتين أسبوعياً', route: 'موضعي (حمام)'),
+      'poultry': SpeciesDose(text: 'رش البيئة 2% بعد التطهير الميكانيكي', route: 'بيئي'),
+    },
+  ),
+  Drug(
+    ar: 'برمانجات البوتاسيوم (KMnO4)',
+    en: 'Potassium Permanganate',
+    group: 'تعقيم وموضعي',
+    cat: 'مطهر أكسدة',
+    brand: 'برمانجات البوتاسيوم',
+    withdrawal: 'لا فترة سحب (موضعي)',
+    notes: 'لون بنفسجي — غسل قرحات الفم والحوافر والرخوح. لا يُخزن مع مواد عضوية (خطر اشتعال).',
+    doses: {
+      'cattle': SpeciesDose(text: 'غسل الفم والحوافر 1-2%', route: 'موضعي'),
+      'sheep': SpeciesDose(text: 'غسل الفم والحوافر 1-2%', route: 'موضعي'),
+      'dog': SpeciesDose(text: 'غسل الجروح 1:10000 (خفيف جداً)', route: 'موضعي'),
+      'cat': SpeciesDose(text: 'غسل الجروح مخففاً جداً', route: 'موضعي'),
+      'poultry': SpeciesDose(text: 'غسل الفم والحلق 1:1000', route: 'موضعي'),
+    },
+  ),
+
+  // ================= لقاحات =================
+  Drug(
+    ar: 'لقاح الحمى القلاعية',
+    en: 'FMD Vaccine',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي (ميت)',
+    brand: 'لقاح أوفا (O) / ME-SA — وزارة الزراعة',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'ضد الحمى القلاعية للأبقار والجمال والأغنام. يُعطى كل 6-12 شهراً وقبل موسم الانتشار. سجل رسمي من الهيئة البيطرية.',
+    doses: {
+      'cattle': SpeciesDose(text: '2 مل تحت الجلد (أوزي 2 مل/رأس) كل 6-12 شهر', perHead: 2, route: 'تحت الجلد'),
+      'sheep': SpeciesDose(text: '2 مل تحت الجلد كل 6-12 شهر', perHead: 2, route: 'تحت الجلد'),
+      'camel': SpeciesDose(text: '2 مل تحت الجلد كل 6-12 شهر', perHead: 2, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح السيالة الحيوانية (HS)',
+    en: 'HS Vaccine',
+    group: 'لقاحات',
+    cat: 'لقاح بكتيري',
+    brand: 'لقاح HS — وزارة الزراعة',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'يُعطى قبل موسم الأمطار بشهر — يحمي الأبقار والجمال والأغنام من الحمى الدموية.',
+    doses: {
+      'cattle': SpeciesDose(text: '2 مل تحت الجلد سنوياً', perHead: 2, route: 'تحت الجلد'),
+      'sheep': SpeciesDose(text: '2 مل تحت الجلد سنوياً', perHead: 2, route: 'تحت الجلد'),
+      'camel': SpeciesDose(text: '2 مل تحت الجلد سنوياً', perHead: 2, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح الجمر المغلف (الكليسترديال)',
+    en: 'Blackleg / Clostridial Vaccine',
+    group: 'لقاحات',
+    cat: 'لقاح بكتيري (ميت/معاير)',
+    brand: 'لقاح الجمر المغلف + لقاح الكلوسترديال 8 في 1',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'الأدمه + جمرة العجول + التسمم المعوي. يبدأ من عمر 2-3 أشهر مع جرعة معزز بعد 4-6 أسابيع.',
+    doses: {
+      'cattle': SpeciesDose(text: '2 مل تحت الجلد سنوياً (بدءاً من شهرين)', perHead: 2, route: 'تحت الجلد'),
+      'sheep': SpeciesDose(text: '2 مل تحت الجلد سنوياً (بدءاً من شهر)', perHead: 2, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح الجمرة العتيقة',
+    en: 'Anthrax Spore Vaccine (34F2)',
+    group: 'لقاحات',
+    cat: 'لقاح حي معزول (جمرة عتيقة)',
+    brand: 'لقاح الجمرة العتيقة — وزارة الزراعة',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'الحيوانات السليمة فقط — لا يُعطى للحامل أو المريض. ممنوع فتح الإبرة في مكان الولادة/الذبح.',
+    doses: {
+      'cattle': SpeciesDose(text: '1 مل سطحياً/جلدي سنوياً', perHead: 1, route: 'جلدي'),
+      'sheep': SpeciesDose(text: '1 مل جلدي سنوياً', perHead: 1, route: 'جلدي'),
+      'camel': SpeciesDose(text: '1 مل جلدي سنوياً', perHead: 1, route: 'جلدي'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح الحمى الوبائية PPR',
+    en: 'PPR Vaccine',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي (معزول حي)',
+    brand: 'لقاح PPR — وزارة الزراعة',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'للأغنام والماعز — الجرعة السنوية تحمي القطيع كاملاً من أعلى نسبة نفوق في المنطقة.',
+    doses: {
+      'sheep': SpeciesDose(text: '1-2 مل تحت الجلد سنوياً', perHead: 2, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح الجدري (أغنام/جمال)',
+    en: 'Sheep Pox / Camelpox Vaccine',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي',
+    brand: 'لقاح الجدري — وزارة الزراعة',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'للأغنام والماعز والجمال حسب البرنامج المحلي للمنطقة.',
+    doses: {
+      'sheep': SpeciesDose(text: '1-2 مل تحت الجلد', perHead: 2, route: 'تحت الجلد'),
+      'camel': SpeciesDose(text: '1-2 مل تحت الجلد', perHead: 2, route: 'تحت الجلد'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح الكلب النشوان (السعار)',
+    en: 'Rabies Vaccine (pets)',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي',
+    brand: 'لقاح السعار للكلاب والقطط (متوفر لدى الأطباء)',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'سنوي إلزامي للكلاب والقطط في مصر — أول جرعة من عمر 3-4 أشهر ثم تجدد كل سنة.',
+    doses: {
+      'dog': SpeciesDose(text: '1 مل عضلي سنوياً (بدءاً من 3-4 أشهر)', perHead: 1, route: 'عضلي'),
+      'cat': SpeciesDose(text: '1 مل عضلي سنوياً', perHead: 1, route: 'عضلي'),
+      'cattle': SpeciesDose(text: '1 مل عضلي سنوياً (حسب تعليمات البيطرية)', perHead: 1, route: 'عضلي'),
+      'camel': SpeciesDose(text: '1 مل عضلي سنوياً', perHead: 1, route: 'عضلي'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح الطاعون الحمامي (نيوكاسل)',
+    en: 'Newcastle Vaccine (La Sota)',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي حي',
+    brand: 'لا سوتا (La Sota) — متداول للمزارع',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'يبدأ من عمر 5-7 أيام بالشرب/الرش ثم يجدد كل 6-8 أسابيع. حفظ البرودة 2-8°م.',
+    doses: {
+      'poultry': SpeciesDose(text: 'جرعة/رأس بالشرب أو الرش حسب البرنامج (0.5-1 مل)', perHead: 1, route: 'شرب/رش'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح غامبورو (IBD)',
+    en: 'Gumboro Vaccine (IBD)',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي حي',
+    brand: 'لقاح IBD — متداول للمزارع',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'توقيت مهم جداً حسب الأجسام المضادة الموروثة — يُعطى في الظل وعلى الماء البارد.',
+    doses: {
+      'poultry': SpeciesDose(text: 'قطر عين/أنف حسب البرنامج (جرعة/رأس)', perHead: 1, route: 'عين/أنف'),
+    },
+  ),
+  Drug(
+    ar: 'لقاح إنفلونزا الطيور (H5)',
+    en: 'Avian Influenza Vaccine (H5)',
+    group: 'لقاحات',
+    cat: 'لقاح فيرالي مهجأ',
+    brand: 'وفق البرنامج الوطني للصحة الحيوانية',
+    withdrawal: 'لا فترة سحب (لقاح)',
+    notes: 'إلزامي في مناطق الانتشار حسب تعليمات الهيئة البيطرية — تسجيل المزارع إلزامي.',
+    doses: {
+      'poultry': SpeciesDose(text: '1 مل عضلي حسب البرنامج الرسمي', perHead: 1, route: 'عضلي'),
+    },
+  ),
+];
+
+/// البحث عن دواء بالاسم (عربي أو إنجليزي أو تجاري)
+List<Drug> searchDrugs(String query) {
+  final q = query.trim();
+  if (q.isEmpty) return kDrugs;
+  return kDrugs.where((d) {
+    return d.ar.contains(q) ||
+        d.en.toLowerCase().contains(q.toLowerCase()) ||
+        d.brand.contains(q) ||
+        d.group.contains(q) ||
+        d.cat.contains(q);
+  }).toList();
+}
+
+/// المجموعات العلاجية الفريدة
+List<String> drugGroups() {
+  final seen = <String>[];
+  for (final d in kDrugs) {
+    if (!seen.contains(d.group)) seen.add(d.group);
+  }
+  return seen;
+}
