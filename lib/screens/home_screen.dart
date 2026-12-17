@@ -13,6 +13,8 @@ import 'symptom_gallery_screen.dart';
 import 'navle_screen.dart';
 import 'lab_screen.dart';
 import 'diseases_screen.dart';
+import 'breed_screen.dart';
+import 'case_photo_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/daily_facts.dart';
 import '../data/daily_facts_en.dart';
@@ -79,6 +81,19 @@ class _HomeScreenState extends State<HomeScreen> {
         url:
             'https://viper.vetmed.ucdavis.edu/public/cardio_kittleson/cases/ECGs/ecgs.htm',
         image: 'assets/img/icons/ecg_heart.png'),
+    _NavItem('إعرف السلالة', 'Breed ID', Icons.pets_outlined,
+        Color(0xFF8D6E63), const BreedScreen()),
+    _NavItem('تشخيص بصورة الحالة', 'Case Photo Diagnosis',
+        Icons.camera_alt_outlined, Color(0xFF29B6F6), const CasePhotoScreen()),
+    _NavItem('إرسال عبر واتساب', 'WhatsApp the Doctor', Icons.chat_bubble_outline,
+        Color(0xFF25D366), null,
+        url:
+            'https://wa.me/201114366426?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AF.%20%D8%A3%D8%AD%D9%85%D8%AF%20%E2%80%94%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%B9%D9%84%D8%A7%D8%AC%20%D8%B9%D8%A8%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20Vet'),
+    _NavItem('نوشن', 'Notion', Icons.article_outlined, Color(0xFF111111),
+        null,
+        url:
+            'https://app.notion.com/p/NAVLE-STUDY-2025-2026-705b87dce0884d049bfb54ba5e80c819',
+        image: 'assets/img/icons/notion.png'),
   ];
 
   void _showAllFacts() {

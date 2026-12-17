@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/lang.dart';
 import '../data/drugs.dart';
 import '../data/symptoms.dart';
@@ -426,6 +427,31 @@ class _ResultCard extends StatelessWidget {
                 k: L('Species', 'الأنواع'),
                 v: d.species.map(speciesName).join(L(', ', '، ')),
                 icon: Icons.pets),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                var text = L('Diagnosis result from the Vet app:', 'نتيجة التشخيص من تطبيق Vet:') +
+                    '\n${L(d.en, d.ar)} (${result.score.toStringAsFixed(0)}%)\n' +
+                    L('Treatment:', 'العلاج:') +
+                    ' ${d.treatment}';
+                if (text.length > 1700) text = text.substring(0, 1700);
+                launchUrl(Uri.parse(
+                    'https://wa.me/201114366426?text=${Uri.encodeComponent(text)}'));
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF25D366),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              icon: const Icon(Icons.chat),
+              label: Text(
+                L('Send result & treatment to the doctor',
+                    'إرسال النتيجة والعلاج للطبيب'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
         ],
       ),
     );

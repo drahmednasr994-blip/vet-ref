@@ -39,24 +39,47 @@ class _SplashScreenState extends State<SplashScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        child: SingleChildScrollView(
           child: Column(
-            children: [
-              const Spacer(flex: 2),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Image.asset(
-                  'assets/logo/icon.png',
-                  width: 100,
-                  height: 100,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.pets,
-                    color: gold,
-                    size: 72,
-                  ),
+          children: [
+            const SizedBox(height: 8),
+            // لوجو العيادة بالصيغة المطلوبة
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(
+                'assets/logo/clinic.gif',
+                width: 195,
+                height: 195,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Icon(
+                  Icons.pets,
+                  color: gold,
+                  size: 72,
                 ),
               ),
-              const SizedBox(height: 26),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'د. أحمد نصر توفيق',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: gold,
+                fontSize: 13,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 14),
               // الآية المُسمَّعة
               const Text(
                 '﴿ سُبْحَانَكَ لَا عِلْمَ لَنَا إِلَّا مَا عَلَّمْتَنَا ۖ إِنَّكَ أَنتَ الْعَلِيمُ الْحَكِيمُ ﴾',
@@ -140,7 +163,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   letterSpacing: 0.5,
                 ),
               ),
-              const Spacer(flex: 3),
+              const SizedBox(height: 16),
               InkWell(
                 borderRadius: BorderRadius.circular(30),
                 onTap: _goHome,
@@ -161,20 +184,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                L(
-                  'Dr. Ahmed Nasr Tawfiq — Specialist & Consultant of Internal Medicine and Surgery of Companion Animals',
-                  'د. أحمد نصر توفيق — أخصائي و استشاري أمراض باطنة وجراحة الحيوانات المنزلية',
-                ),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.55),
-                  fontSize: 11.5,
-                  height: 1.5,
-                ),
-              ),
             ],
+            ),
           ),
         ),
       ),
