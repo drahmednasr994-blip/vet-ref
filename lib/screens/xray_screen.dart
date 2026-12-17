@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,7 +15,7 @@ class XrayScreen extends StatefulWidget {
 
 class _XrayScreenState extends State<XrayScreen> {
   final ImagePicker _picker = ImagePicker();
-  XFile? _image;
+  Uint8List? _imageBytes;
   String _regionId = kXrayRegions.first.id;
   final Set<String> _findings = {};
   List<XrayResult> _results = [];
@@ -32,8 +32,9 @@ class _XrayScreenState extends State<XrayScreen> {
         imageQuality: 85,
       );
       if (file != null) {
+        final bytes = await file.readAsBytes();
         setState(() {
-          _image = file;
+          _imageBytes = bytes;
           _pickError = null;
         });
       }
@@ -56,7 +57,7 @@ class _XrayScreenState extends State<XrayScreen> {
         children: [
           // ===== الخطوة 1: الصورة =====
           const SectionTitle(text: '1) ارفع صورة الأشعة', icon: Icons.photo_camera),
-          if (_image == null)
+          if (_imageBytes == null)
             InkWell(
               onTap: _pickImage,
               borderRadius: BorderRadius.circular(16),
@@ -91,8 +92,8 @@ class _XrayScreenState extends State<XrayScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.file(
-                    File(_image!.path),
+                  child: Image.memory(
+                    _imageBytes!,
                     height: 260,
                     width: double.infinity,
                     fit: BoxFit.contain,
@@ -111,7 +112,7 @@ class _XrayScreenState extends State<XrayScreen> {
                     ),
                     TextButton.icon(
                       onPressed: () => setState(() {
-                        _image = null;
+                        _imageBytes = null;
                         _results = [];
                         _findings.clear();
                       }),
