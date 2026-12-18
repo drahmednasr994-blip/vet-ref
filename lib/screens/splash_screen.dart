@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/lang.dart';
 import 'lock_screen.dart';
+import 'home_screen.dart';
 
 /// شاشة الافتتاح — صدقة جارية + تلاوة الآية عند الفتح
 class SplashScreen extends StatefulWidget {
@@ -22,9 +24,19 @@ class _SplashScreenState extends State<SplashScreen> {
     });
   }
 
-  void _goHome() {
+  Future<void> _goHome() async {
+    // إذا تم اختيار «افتح على الجهاز ده» سابقاً → تخطي شاشة القفل
+    var goStraight = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      goStraight = prefs.getBool('device_unlocked') ?? false;
+    } catch (_) {}
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LockScreen()),
+      MaterialPageRoute(
+        builder: (_) =>
+            goStraight ? const HomeScreen() : const LockScreen(),
+      ),
     );
   }
 

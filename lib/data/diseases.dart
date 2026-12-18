@@ -9,6 +9,7 @@ class Disease {
   final String prognosis; // التوقع
   final String prevention; // الوقاية
   final String source; // المرجع
+  final String reviewed; // تاريخ آخر مراجعة
   final bool emergency; // حالة طوارئ
 
   const Disease({
@@ -21,6 +22,7 @@ class Disease {
     required this.prognosis,
     required this.prevention,
     required this.source,
+    this.reviewed = kDiseaseReviewedDate,
     this.emergency = false,
   });
 }
@@ -28,6 +30,9 @@ class Disease {
 const String kMerck = 'مرجع ميرك البيطري (Merck Veterinary Manual)';
 const String k5min = 'The 5-Minute Veterinary Consult';
 const String kPlumb = "Plumb's Veterinary Drug Handbook";
+
+/// تاريخ آخر مراجعة لبيانات الأمراض في التطبيق
+const String kDiseaseReviewedDate = '12/2026';
 
 const List<Disease> kDiseases = [
   // ============ البقر والجاموس ============

@@ -1,4 +1,4 @@
-/// الفيديوهات التعليمية (روابط يوتيوب للبحث المخصص — تعمل دائماً)
+/// الفيديوهات التعليمية — رابط يوتيوب محدد لكل زرار (مش صفحة بحث)
 class EduVideo {
   final String ar;
   final String desc;
@@ -18,102 +18,102 @@ const List<EduVideo> kVideos = [
   // ===== الأشعة =====
   EduVideo(
     ar: 'أساسيات التصوير الأشعة البيطري',
-    desc: 'إعداد الحيوان، مواضع التصوير، وقراءة الإضاءة الصحيحة — درس تمهيدي كامل.',
+    desc: 'إعداد الحيوان ومواضع التصوير الصحيحة خطوة بخطوة — درس تطبيقي كامل.',
     cat: 'xray',
-    url: 'https://www.youtube.com/results?search_query=veterinary+radiography+basics+tutorial',
+    url: 'https://www.youtube.com/watch?v=WpGQV60aEK4',
   ),
   EduVideo(
     ar: 'قراءة أشعة الصدر (القلب والرئتين)',
-    desc: 'خطوات تقييم حجم القلب، الأوعية الرئوية، والانصبابات عند الكلاب والأبقار.',
+    desc: 'محاضرة تغطي تشريح الصدر الشعاعي وقراءة القلب والرئتين عند الكلاب والقطط.',
     cat: 'xray',
-    url: 'https://www.youtube.com/results?search_query=veterinary+chest+radiograph+interpretation',
+    url: 'https://www.youtube.com/watch?v=n4VfNtRekGw',
   ),
   EduVideo(
     ar: 'أشعة البطن: الأمعاء والكلى',
-    desc: 'تمييز انسداد الأمعاء، الأجسام الغريبة، والحصوات البولية خطوة بخطوة.',
+    desc: 'حالات انسداد الأمعاء والأجسام الغريبة عند الكلاب — تشخيص بالأشعة خطوة بخطوة.',
     cat: 'xray',
-    url: 'https://www.youtube.com/results?search_query=veterinary+abdominal+radiography+interpretation',
+    url: 'https://www.youtube.com/watch?v=qk0_9ho764U',
   ),
   EduVideo(
     ar: 'أشعة الأطراف والكسور',
-    desc: 'تصور الخطوط الكسرية، خلع المفاصل، وطرق التثبيت الجراحي بالألواح والمسامير.',
+    desc: 'تصور الكسر وتثبيته جراحياً بالمسامير داخل النخاع والأسلاك حولية — حالة عملية.',
     cat: 'xray',
-    url: 'https://www.youtube.com/results?search_query=veterinary+limb+radiography+fracture',
+    url: 'https://www.youtube.com/watch?v=3NSpsk1Sa10',
   ),
   EduVideo(
-    ar: 'أشعة الحيوان الكبير (أبقار وجمال)',
-    desc: 'تحديات تصوير الأبقار في الحظيرة والمجال الجلدي للتصوير المتنقل.',
+    ar: 'أشعة الحيوان الكبير (خيول وأبقار)',
+    desc: 'محاضرة تصوير مفصل الكعب والركبة عند الخيل — تطبيقات الميدان للحيوان الكبير.',
     cat: 'xray',
-    url: 'https://www.youtube.com/results?search_query=large+animal+radiography+cattle+tutorial',
+    url: 'https://www.youtube.com/watch?v=RYmVmeV36eo',
   ),
 
   // ===== السونار =====
   EduVideo(
     ar: 'مقدمة إلى السونار البيطري',
-    desc: 'اختيار المسبار، مواضع الفحص، وقراءة الصورة الأساسية (سوائل، كتل، مسامير).',
+    desc: 'عرض عملي لفحص سونار على كلب — تحديد المسبار وموضع الفحص وقراءة الصورة.',
     cat: 'ultra',
-    url: 'https://www.youtube.com/results?search_query=veterinary+ultrasound+basics+tutorial',
+    url: 'https://www.youtube.com/watch?v=WyPOetsBz8c',
   ),
   EduVideo(
     ar: 'سونار تبويض الأغنام والأبقار',
-    desc: 'تشخيص الحمل المبكر، حصر الأجنة، وعدد الأجنة — تطبيق عملي في المزرعة.',
+    desc: 'تشخيص حمل بقرة عمر35 يوماً بجهاز سونار ميداني محمول — تطبيق عملي.',
     cat: 'ultra',
-    url: 'https://www.youtube.com/results?search_query=veterinary+ultrasound+pregnancy+sheep+cattle',
+    url: 'https://www.youtube.com/watch?v=ZphuHRkcJdg',
   ),
   EduVideo(
     ar: 'سونار الكبد والطحال والكلى',
-    desc: 'قياس الأحجام، اكتشاف الخراجات، وتدفق الأوعية الدوبلر البسيط.',
+    desc: 'فحص سونار للكبد عند الكلب خطوة بخطوة — مواضع المسبار وقياس الأحجام.',
     cat: 'ultra',
-    url: 'https://www.youtube.com/results?search_query=veterinary+abdominal+ultrasound+liver+kidney',
+    url: 'https://www.youtube.com/watch?v=9l7cjrGdRzk',
   ),
   EduVideo(
     ar: 'سونار القلب (الإيكو كارديوجرام)',
-    desc: 'مقاييس القلب، أمراض الصمامات، وقصور القلب عند الكلاب — درس متقدم.',
+    desc: 'محاضرة السونار القلبي الأساسي للكلاب والقطط — المقاسات وقراءة الصمامات.',
     cat: 'ultra',
-    url: 'https://www.youtube.com/results?search_query=veterinary+echocardiography+dog+tutorial',
+    url: 'https://www.youtube.com/watch?v=97T04wcD67U',
   ),
   EduVideo(
     ar: 'سونار الأعصاب والأنسجة الرخوة',
-    desc: 'فحص الأعصاب والعضلات والمفاصل — بديل الأشعة في حالات الالتهابات السطحية.',
+    desc: 'حجب عصب الفخذ بإرشاد السونار عند الكلب — تخدير منطقة ومسك ألم بعد الجراحة.',
     cat: 'ultra',
-    url: 'https://www.youtube.com/results?search_query=veterinary+musculoskeletal+ultrasound+nerve',
+    url: 'https://www.youtube.com/watch?v=pfowAwk0cQ0',
   ),
 
   // ===== العمليات =====
   EduVideo(
     ar: 'أساسيات الجراحة البيطرية',
-    desc: 'تجهيز غرفة العمليات، التعقيم، وأدوات الخياطة الأساسية — خطوة بخطوة.',
+    desc: 'تهيئة الموقع الجراحي: الحلاقة والتعقيم وغسل اليدين ولبس العباءة والقفازات.',
     cat: 'surg',
-    url: 'https://www.youtube.com/results?search_query=veterinary+surgery+basics+tutorial',
+    url: 'https://www.youtube.com/watch?v=ZBsKr3PMp4E',
   ),
   EduVideo(
     ar: 'تخدير الحيوان الصغير والكبير',
-    desc: 'حساب الجرعات، المسالك التنفسية، ومراقبة العلامات الحيوية أثناء التخدير.',
+    desc: 'جلسة تخدير كاملة من البداية للنهاية تحت إشراف استشاري تخدير بيطري.',
     cat: 'surg',
-    url: 'https://www.youtube.com/results?search_query=veterinary+anesthesia+dog+large+animal',
+    url: 'https://www.youtube.com/watch?v=YfcYgAMBh58',
   ),
   EduVideo(
     ar: 'استئصال المشيمة والولادة الجراحية',
-    desc: 'إجراءات القيصرية عند الأبقار والأغنام والقطط — إدارة الحالات الصعبة.',
+    desc: 'عملية القيصرية عند البقرة — تدخل إسعافي ينقذ حياة الناقة والجَنين.',
     cat: 'surg',
-    url: 'https://www.youtube.com/results?search_query=veterinary+cesarean+section+cattle+sheep+cat',
+    url: 'https://www.youtube.com/watch?v=T4u9n_A9Xdw',
   ),
   EduVideo(
     ar: 'جراحة انتفاخ وارتداد المعدة (GDV)',
-    desc: 'تثبيت المعدة بالمناخة الجراحية — إجراء حرج ينقذ حياة الكلب.',
+    desc: 'شرح الحالة وتفريغ الغاز بالوخز ثم تثبيت المعدة بالمناخة الجراحية.',
     cat: 'surg',
-    url: 'https://www.youtube.com/results?search_query=GDV+gastropexy+surgery+dog',
+    url: 'https://www.youtube.com/watch?v=d4QaVpvHp0c',
   ),
   EduVideo(
     ar: 'معالجة الجروح والخياطة الجلدية',
-    desc: 'نزع الأجسام الغريبة، إزالة الأنسجة الميتة، وأنماط الخياطة المختلفة.',
+    desc: 'عقدة المِسبار والعقدة الجراحية — أساس خياطة الجروح وأنماط الخياطة.',
     cat: 'surg',
-    url: 'https://www.youtube.com/results?search_query=veterinary+wound+closure+suturing+techniques',
+    url: 'https://www.youtube.com/watch?v=Wj38d1b-iqM',
   ),
   EduVideo(
     ar: 'خصية الحيوان الكبير والخصية الصغيرة',
-    desc: 'استئصال الخصية عند الأبقار والأغنام والقطط مع مراقبة ما بعد العملية.',
+    desc: 'عملية استئصال الخصية عند الكلب بطريقة مغلقة مع الخياطة — أسلوب سريع وآمن.',
     cat: 'surg',
-    url: 'https://www.youtube.com/results?search_query=veterinary+castration+cattle+cat+technique',
+    url: 'https://www.youtube.com/watch?v=mOJQWTd9yiE',
   ),
 ];

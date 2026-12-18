@@ -1,7 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/lang.dart';
 import '../data/drugs.dart';
 import '../widgets/ui.dart';
+
+/// إرسال الدواء وجرعاته على واتساب مع المرجع وتاريخ المراجعة
+Future<void> _sendDrugWhatsApp(BuildContext context, Drug d) async {
+  final b = StringBuffer()
+    ..writeln(L(d.en, d.ar))
+    ..writeln('${L('Brand: ', 'الاسم التجاري: ')}${d.brand}')
+    ..writeln('————————');
+  for (final e in d.doses.entries) {
+    b.writeln('${speciesName(e.key)}: ${e.value.text} — ${e.value.route}');
+  }
+  b
+    ..writeln('————————')
+    ..writeln('${L('Source: ', 'المصدر: ')}${d.source}')
+    ..writeln('${L('Last review: ', 'آخر مراجعة: ')}${d.reviewed}')
+    ..writeln(L('Via the Vet app', 'عبر تطبيق Vet'));
+  var text = b.toString();
+  if (text.length > 1600) text = '${text.substring(0, 1600)}…';
+  final uri = Uri.parse(
+      'https://wa.me/201114366426?text=${Uri.encodeComponent(text)}');
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
 
 class DrugsScreen extends StatefulWidget {
   const DrugsScreen({super.key});
@@ -170,6 +194,10 @@ class _DrugTile extends StatelessWidget {
           }),
           const SizedBox(height: 6),
           KeyValue(
+              k: L('Source & last review of doses', 'مرجع الجرعات وآخر مراجعة'),
+              v: '${drug.source} — ${drug.reviewed}',
+              icon: Icons.verified_outlined),
+          KeyValue(
               k: L('Classification', 'التصنيف'),
               v: drug.cat,
               icon: Icons.category_outlined),
@@ -181,6 +209,25 @@ class _DrugTile extends StatelessWidget {
               k: L('Notes', 'ملاحظات'),
               v: drug.notes,
               icon: Icons.tips_and_updates_outlined),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              onPressed: () => _sendDrugWhatsApp(context, drug),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFE8F5E9),
+                foregroundColor: const Color(0xFF1B5E20),
+                padding: const EdgeInsets.symmetric(vertical: 11),
+              ),
+              icon: const Icon(Icons.chat, size: 18),
+              label: Text(
+                L('Send drug & doses on WhatsApp',
+                    'إرسال الدواء والجرعات على واتساب'),
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
         ],
       ),
     );

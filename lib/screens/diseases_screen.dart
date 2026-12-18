@@ -1,7 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/lang.dart';
 import '../data/diseases.dart';
 import '../widgets/ui.dart';
+
+/// إرسال كشف المرض على واتساب مع المرجع وتاريخ المراجعة
+Future<void> _sendDiseaseWhatsApp(BuildContext context, Disease d) async {
+  final b = StringBuffer()
+    ..writeln(L(d.en, d.ar))
+    ..writeln(
+        '${L('Species: ', 'الأنواع: ')}${d.species.map(speciesName).join('، ')}')
+    ..writeln('————————')
+    ..writeln('${L('Treatment: ', 'العلاج: ')}${d.treatment}')
+    ..writeln('${L('Prognosis: ', 'التوقع: ')}${d.prognosis}')
+    ..writeln('————————')
+    ..writeln('${L('Source: ', 'المرجع: ')}${d.source}')
+    ..writeln('${L('Last review: ', 'آخر مراجعة: ')}${d.reviewed}')
+    ..writeln(L('Via the Vet app', 'عبر تطبيق Vet'));
+  var text = b.toString();
+  if (text.length > 1600) text = '${text.substring(0, 1600)}…';
+  final uri = Uri.parse(
+      'https://wa.me/201114366426?text=${Uri.encodeComponent(text)}');
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
 
 /// مرجع الأمراض القابل للبحث — كل أمراض الكلاب والقطط في مكان واحد
 class DiseasesScreen extends StatefulWidget {
@@ -159,6 +182,25 @@ class _DiseaseCard extends StatelessWidget {
             _sec(L('Related signs', 'الأعراض المرتبطة'),
                 d.symptoms.map((s) => symptomLabelById(s, s)).join('، ')),
           _sec(L('Source', 'المرجع'), d.source),
+          _sec(L('Last review', 'آخر مراجعة'), d.reviewed),
+          const SizedBox(height: 4),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              onPressed: () => _sendDiseaseWhatsApp(context, d),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFE8F5E9),
+                foregroundColor: const Color(0xFF1B5E20),
+                padding: const EdgeInsets.symmetric(vertical: 11),
+              ),
+              icon: const Icon(Icons.chat, size: 18),
+              label: Text(
+                L('Send case sheet on WhatsApp', 'إرسال الكشف على واتساب'),
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
         ],
       ),
     );

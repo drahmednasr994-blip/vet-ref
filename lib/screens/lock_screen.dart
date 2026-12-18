@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/lang.dart';
 import '../widgets/ui.dart';
 import 'home_screen.dart';
@@ -34,6 +35,19 @@ class _LockScreenState extends State<LockScreen> {
       _entered = _entered.substring(0, _entered.length - 1);
       _error = '';
     });
+  }
+
+  /// زرار «افتح على الجهاز ده» — يحفظ الثقة في الجهاز فلا تُطلب كلمة السر مرة أخرى
+  Future<void> _openOnThisDevice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('device_unlocked', true);
+    } catch (_) {}
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
   }
 
   void _check() {
@@ -117,7 +131,7 @@ class _LockScreenState extends State<LockScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: Image.asset(
-                  'assets/logo/icon.png',
+                  'assets/logo/clinic.gif',
                   width: 84,
                   height: 84,
                   fit: BoxFit.cover,
@@ -184,6 +198,33 @@ class _LockScreenState extends State<LockScreen> {
                 ),
               ),
               const Spacer(),
+              // زرار فتح دائم على الجهاز ده
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 30),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _openOnThisDevice,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                          color: Colors.white.withOpacity(0.55)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.phone_iphone, size: 18),
+                    label: Text(
+                      L('Open on this device — no password next time',
+                          'افتح على الجهاز ده — من غير كلمة سر بعد كده'),
+                      style: const TextStyle(
+                          fontSize: 13.5, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               Text(
                 L(
                   'Dr. Ahmed Nasr Tawfiq — Specialist & Consultant of Internal Medicine and Surgery of Companion Animals',

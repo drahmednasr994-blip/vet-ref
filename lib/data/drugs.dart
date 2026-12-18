@@ -1,6 +1,10 @@
 /// قاعدة بيانات الأدوية البيطرية — تتضمن الأدوية المسجلة والمتداولة في مصر
 library drugs_data;
 
+/// مرجع الجرعات المعتمد وتاريخ آخر مراجعة لبيانات الجرعات في التطبيق
+const String kDrugReviewSource = "Plumb's Veterinary Drug Handbook";
+const String kDrugReviewedDate = '12/2026';
+
 /// بيانات جرعة لأنواع حيوانات محددة
 class SpeciesDose {
   final String text; // النص المعروض للجرعة
@@ -31,6 +35,8 @@ class Drug {
   final String notes; // ملاحظات مهمة
   final double? conc; // التركيز (مجم/مل) لحساب الحجم
   final Map<String, SpeciesDose> doses; // جرعات كل نوع
+  final String source; // مرجع الجرعات
+  final String reviewed; // تاريخ آخر مراجعة
 
   const Drug({
     required this.ar,
@@ -42,6 +48,8 @@ class Drug {
     required this.notes,
     this.conc,
     required this.doses,
+    this.source = kDrugReviewSource,
+    this.reviewed = kDrugReviewedDate,
   });
 }
 
