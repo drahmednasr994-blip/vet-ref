@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import '../widgets/ui.dart';
 import '../l10n/lang.dart';
-import 'drugs_screen.dart';
 import 'dose_calc_screen.dart';
 import 'checker_screen.dart';
-import 'xray_screen.dart';
-import 'references_screen.dart';
-import 'videos_screen.dart';
-import 'books_screen.dart';
 import 'pet_guide_screen.dart';
 import 'symptom_gallery_screen.dart';
-import 'navle_screen.dart';
-import 'lab_screen.dart';
-import 'diseases_screen.dart';
-import 'breed_screen.dart';
 import 'case_photo_screen.dart';
-import 'cases_screen.dart';
+import 'drugs_screen.dart' deferred as drugs;
+import 'best_drug_screen.dart' deferred as best;
+import 'xray_screen.dart' deferred as xray;
+import 'references_screen.dart' deferred as refs;
+import 'videos_screen.dart' deferred as videos;
+import 'books_screen.dart' deferred as books;
+import 'navle_screen.dart' deferred as navle;
+import 'lab_screen.dart' deferred as lab;
+import 'diseases_screen.dart' deferred as diseases;
+import 'breed_screen.dart' deferred as breeds;
+import 'cases_screen.dart' deferred as cases;
 import 'package:url_launcher/url_launcher.dart';
 import '../data/daily_facts.dart';
 import '../data/daily_facts_en.dart';
@@ -25,11 +26,11 @@ class _NavItem {
   final String en;
   final IconData icon;
   final Color color;
-  final Widget? screen;
+  final Future<Widget> Function()? open; // بناء الشاشة (تحميل مؤجل للـWeb)
   final String? url; // لو اللينك: يفتح في المتصفح بدل شاشة
   final String? image; // صورة بدل الأيقونة (مثل رسم القلب ECG)
 
-  const _NavItem(this.ar, this.en, this.icon, this.color, this.screen,
+  _NavItem(this.ar, this.en, this.icon, this.color, this.open,
       {this.url, this.image});
 }
 
@@ -41,31 +42,60 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<_NavItem> _items = const [
+  final List<_NavItem> _items = [
     _NavItem('حاسبة الجرعات', 'Dose Calculator', Icons.science_outlined,
-        Color(0xFF1565C0), DoseCalcScreen()),
+        Color(0xFF1565C0), () async => const DoseCalcScreen()),
     _NavItem('قاعدة الأدوية', 'Drug Database', Icons.medication_liquid_outlined,
-        Color(0xFF00897B), DrugsScreen()),
+        Color(0xFF00897B), () async {
+      await drugs.loadLibrary();
+      return drugs.DrugsScreen();
+    }),
+    _NavItem('أفضل دواء', 'Best Drug', Icons.verified_outlined,
+        Color(0xFF0097A7), () async {
+      await best.loadLibrary();
+      return best.BestDrugScreen();
+    }),
     _NavItem('تشخيص بالأعراض', 'Symptom Diagnosis', Icons.healing_outlined,
-        Color(0xFFC62828), CheckerScreen()),
+        Color(0xFFC62828), () async => const CheckerScreen()),
     _NavItem('تحليل صورة أشعة', 'X-ray Analysis', Icons.monitor_heart_outlined,
-        Color(0xFF6A1B9A), XrayScreen()),
+        Color(0xFF6A1B9A), () async {
+      await xray.loadLibrary();
+      return xray.XrayScreen();
+    }),
     _NavItem('تحاليل بالنورمالات', 'Lab Tests & Normals',
-        Icons.biotech_outlined, Color(0xFF00838F), LabScreen()),
+        Icons.biotech_outlined, Color(0xFF00838F), () async {
+      await lab.loadLibrary();
+      return lab.LabScreen();
+    }),
     _NavItem('صور الأعراض', 'Visual Signs', Icons.photo_library_outlined,
-        Color(0xFF8E24AA), SymptomGalleryScreen()),
+        Color(0xFF8E24AA), () async => const SymptomGalleryScreen()),
     _NavItem('الحيوانات المنزلية', 'Pets Guide', Icons.pets_outlined,
-        Color(0xFFD81B60), PetGuideScreen()),
+        Color(0xFFD81B60), () async => const PetGuideScreen()),
     _NavItem('المكتبة الأوفلاين', 'Offline Library', Icons.auto_stories,
-        Color(0xFF5D4037), BooksScreen()),
+        Color(0xFF5D4037), () async {
+      await books.loadLibrary();
+      return books.BooksScreen();
+    }),
     _NavItem('مراجعة النافلي', 'NAVLE Review', Icons.school,
-        Color(0xFF3949AB), NavleScreen()),
+        Color(0xFF3949AB), () async {
+      await navle.loadLibrary();
+      return navle.NavleScreen();
+    }),
     _NavItem('المراجع البيطرية', 'References', Icons.menu_book_outlined,
-        Color(0xFFEF6C00), ReferencesScreen()),
+        Color(0xFFEF6C00), () async {
+      await refs.loadLibrary();
+      return refs.ReferencesScreen();
+    }),
     _NavItem('فيديوهات تعليمية', 'Educational Videos', Icons.play_circle_outline,
-        Color(0xFF2E7D32), VideosScreen()),
+        Color(0xFF2E7D32), () async {
+      await videos.loadLibrary();
+      return videos.VideosScreen();
+    }),
     _NavItem('أمراض الكلاب والقطط', 'Diseases Reference', Icons.sick_outlined,
-        Color(0xFFAD1457), DiseasesScreen()),
+        Color(0xFFAD1457), () async {
+      await diseases.loadLibrary();
+      return diseases.DiseasesScreen();
+    }),
     _NavItem('تشريح الأشعة', 'Imaging Anatomy', Icons.camera_alt_outlined,
         Color(0xFF455A64), null,
         url: 'https://vetmed.illinois.edu/imaging_anatomy/index.html'),
@@ -83,9 +113,13 @@ class _HomeScreenState extends State<HomeScreen> {
             'https://viper.vetmed.ucdavis.edu/public/cardio_kittleson/cases/ECGs/ecgs.htm',
         image: 'assets/img/icons/ecg_heart.png'),
     _NavItem('إعرف السلالة', 'Breed ID', Icons.pets_outlined,
-        Color(0xFF8D6E63), const BreedScreen()),
+        Color(0xFF8D6E63), () async {
+      await breeds.loadLibrary();
+      return breeds.BreedScreen();
+    }),
     _NavItem('تشخيص بصورة الحالة', 'Case Photo Diagnosis',
-        Icons.camera_alt_outlined, Color(0xFF29B6F6), const CasePhotoScreen()),
+        Icons.camera_alt_outlined, Color(0xFF29B6F6),
+        () async => const CasePhotoScreen()),
     _NavItem('إرسال عبر واتساب', 'WhatsApp the Doctor', Icons.chat_bubble_outline,
         Color(0xFF25D366), null,
         url:
@@ -96,7 +130,10 @@ class _HomeScreenState extends State<HomeScreen> {
             'https://app.notion.com/p/NAVLE-STUDY-2025-2026-705b87dce0884d049bfb54ba5e80c819',
         image: 'assets/img/icons/notion.png'),
     _NavItem('حالاتي', 'My Cases', Icons.forum_outlined, Color(0xFF26C6DA),
-        const CasesScreen()),
+        () async {
+      await cases.loadLibrary();
+      return cases.CasesScreen();
+    }),
   ];
 
   void _showAllFacts() {
@@ -293,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: Image.asset(
-                        'assets/logo/icon.png',
+                        'assets/logo/clinic.gif',
                         width: 62,
                         height: 62,
                         fit: BoxFit.cover,
@@ -421,10 +458,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             await launchUrl(Uri.parse(item.url!),
                                 mode: LaunchMode.externalApplication);
                           } catch (_) {}
-                        } else if (item.screen != null) {
+                        } else if (item.open != null) {
+                          final screen = await item.open!();
+                          if (!context.mounted) return;
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => item.screen!),
+                            MaterialPageRoute(builder: (_) => screen),
                           );
                         }
                       },
