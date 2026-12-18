@@ -10,6 +10,7 @@ class BestDrugQuery {
   final String text; // الحالة: عرض أو تشخيص أو وصف عام
   final String domain; // human | vet
   final String species; // مفتاح النوع (بيطري فقط)
+  final String breed; // السلالة (بيطري فقط) — تُعرض كسياق للمراجعة
   final double? ageYears;
   final double? weightKg;
   final bool pregnant;
@@ -23,6 +24,7 @@ class BestDrugQuery {
     required this.text,
     required this.domain,
     this.species = 'dog',
+    this.breed = '',
     this.ageYears,
     this.weightKg,
     this.pregnant = false,

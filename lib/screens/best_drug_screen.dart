@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/lang.dart';
 import '../data/drugs.dart'; // kSpecies
+import '../data/breeds.dart'; // kBreeds (السلالة)
 import '../engine/best_drug_engine.dart';
 import '../widgets/ui.dart';
 import 'drug_admin_screen.dart';
@@ -22,6 +23,8 @@ class _BestDrugScreenState extends State<BestDrugScreen> {
 
   String _domain = 'human';
   String _species = 'dog';
+  String _breed = '';
+  String _ageUnit = 'y'; // y = سنوات | m = أشهر
   bool _pregnant = false;
   bool _lactating = false;
   bool _renal = false;
@@ -35,11 +38,16 @@ class _BestDrugScreenState extends State<BestDrugScreen> {
   void _search() {
     setState(() {
       _searched = true;
+      final ageNum = double.tryParse(_age.text);
+      final ageYears = ageNum == null
+          ? null
+          : (_ageUnit == 'm' ? ageNum / 12 : ageNum);
       _results = findBestDrugs(BestDrugQuery(
         text: _case.text,
         domain: _domain,
         species: _species,
-        ageYears: double.tryParse(_age.text),
+        breed: _breed,
+        ageYears: ageYears,
         weightKg: double.tryParse(_weight.text),
         pregnant: _pregnant,
         lactating: _lactating,
@@ -163,6 +171,23 @@ class _BestDrugScreenState extends State<BestDrugScreen> {
                     onChanged: (v) =>
                         setState(() => _species = v ?? 'dog'),
                   ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _breed.isEmpty ? null : _breed,
+                    decoration: InputDecoration(
+                      labelText: L('Breed (optional)', 'السلالة (اختياري)'),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                          value: '', child: Text('—')),
+                      for (final b in kBreeds)
+                        DropdownMenuItem(value: b.ar, child: Text(b.ar)),
+                    ],
+                    onChanged: (v) =>
+                        setState(() => _breed = v ?? ''),
+                  ),
                 ],
                 const SizedBox(height: 10),
                 Row(
@@ -172,13 +197,32 @@ class _BestDrugScreenState extends State<BestDrugScreen> {
                         controller: _age,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: L('Age (years)', 'السن (سنوات)'),
+                          labelText: L('Age', 'السن'),
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
+                    SegmentedButton<String>(
+                      style: const ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      segments: [
+                        ButtonSegment(
+                            value: 'y', label: Text(L('Years', 'سنوات'))),
+                        ButtonSegment(
+                            value: 'm', label: Text(L('Months', 'أشهر'))),
+                      ],
+                      selected: {_ageUnit},
+                      onSelectionChanged: (s) =>
+                          setState(() => _ageUnit = s.first),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
                     Expanded(
                       child: TextField(
                         controller: _weight,
@@ -241,9 +285,30 @@ class _BestDrugScreenState extends State<BestDrugScreen> {
             ),
           ),
 
-          // ===== النتائج =====
+          // ===== السياق المُدخل =====
           if (_searched) ...[
             const SizedBox(height: 6),
+            _ContextCard(
+              domain: _domain,
+              species: _domain == 'vet' ? speciesName(_species) : null,
+              breed: _breed.isEmpty ? null : _breed,
+              age: _age.text.trim().isEmpty
+                  ? null
+                  : '${_age.text.trim()} ${_ageUnit == 'm' ? L('month(s)', 'شهر') : L('year(s)', 'سنة')}',
+              weight: _weight.text.trim().isEmpty
+                  ? null
+                  : '${_weight.text.trim()} kg',
+              flags: [
+                if (_pregnant) L('Pregnant', 'حامل'),
+                if (_lactating) L('Breastfeeding', 'مرضع'),
+                if (_renal) L('Kidney impairment', 'قصور كلى'),
+                if (_hepatic) L('Liver impairment', 'قصور كبدي'),
+                if (_allergies.text.trim().isNotEmpty)
+                  '${L('Allergies', 'حساسية')}: ${_allergies.text.trim()}',
+                if (_meds.text.trim().isNotEmpty)
+                  '${L('On medications', 'أدويته')}: ${_meds.text.trim()}',
+              ],
+            ),
             SectionTitle(
                 text: L('Ranked results (${_results.length})',
                     'النتائج المرتبة (${_results.length})'),
@@ -281,6 +346,48 @@ class _BestDrugScreenState extends State<BestDrugScreen> {
         Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
         Switch(value: value, onChanged: onChanged, activeThumbColor: kBrandColor),
       ],
+    );
+  }
+}
+
+class _ContextCard extends StatelessWidget {
+  final String domain;
+  final String? species;
+  final String? breed;
+  final String? age;
+  final String? weight;
+  final List<String> flags;
+  const _ContextCard({
+    required this.domain,
+    this.species,
+    this.breed,
+    this.age,
+    this.weight,
+    required this.flags,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final chips = <Widget>[
+      Pill(
+          text: domain == 'vet' ? L('Veterinary', 'بيطري') : L('Human', 'بشري'),
+          color: domain == 'vet'
+              ? const Color(0xFF00695C)
+              : const Color(0xFF1565C0)),
+      if (species != null) Pill(text: species!, color: const Color(0xFF6A1B9A)),
+      if (breed != null)
+        Pill(text: L('Breed: $breed', 'السلالة: $breed'),
+            color: const Color(0xFF8D6E63)),
+      if (age != null)
+        Pill(text: L('Age: $age', 'السن: $age'), color: const Color(0xFF00838F)),
+      if (weight != null)
+        Pill(text: L('Weight: $weight', 'الوزن: $weight'),
+            color: const Color(0xFF0277BD)),
+      ...flags.map((f) => Pill(text: f, color: kAccent)),
+    ];
+    return AppCard(
+      color: const Color(0xFFF1F8E9),
+      child: Wrap(spacing: 5, runSpacing: 5, children: chips),
     );
   }
 }
