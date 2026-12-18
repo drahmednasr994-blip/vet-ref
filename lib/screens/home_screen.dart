@@ -124,11 +124,6 @@ class _HomeScreenState extends State<HomeScreen> {
         Color(0xFF25D366), null,
         url:
             'https://wa.me/201114366426?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%AF.%20%D8%A3%D8%AD%D9%85%D8%AF%20%E2%80%94%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%B9%D9%84%D8%A7%D8%AC%20%D8%B9%D8%A8%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20Vet'),
-    _NavItem('نوشن', 'Notion', Icons.article_outlined, Color(0xFF111111),
-        null,
-        url:
-            'https://app.notion.com/p/NAVLE-STUDY-2025-2026-705b87dce0884d049bfb54ba5e80c819',
-        image: 'assets/img/icons/notion.png'),
     _NavItem('حالاتي', 'My Cases', Icons.forum_outlined, Color(0xFF26C6DA),
         () async {
       await cases.loadLibrary();
@@ -270,21 +265,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const Divider(color: kAccent, thickness: 0.8),
               const SizedBox(height: 8),
               const Text(
-                '﴿ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا ﴾',
+                'صدقة جارية على روح والديه',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 15,
-                  height: 1.8,
-                  color: kBrandDark,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'صدقة جارية على روح والديه — (سورة الإسراء: ٢٤)',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   color: kAccent,
                   fontWeight: FontWeight.bold,
                 ),

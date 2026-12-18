@@ -67,19 +67,6 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            // الآية
-              const Text(
-                '﴿ سُبْحَانَكَ لَا عِلْمَ لَنَا إِلَّا مَا عَلَّمْتَنَا ۖ إِنَّكَ أَنتَ الْعَلِيمُ الْحَكِيمُ ﴾',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 19,
-                  height: 1.9,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const SizedBox(height: 22),
               // الصدقة الجارية
               Container(
                 padding:
@@ -108,24 +95,6 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                '﴿ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا ﴾',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  height: 1.8,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const Text(
-                '(سورة الإسراء: ٢٤)',
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 12,
-                  letterSpacing: 0.5,
-                ),
-              ),
               const SizedBox(height: 16),
               InkWell(
                 borderRadius: BorderRadius.circular(30),
